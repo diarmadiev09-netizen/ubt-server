@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Информатика ҰБТ дайындық</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: дәптер торындағы қолданба — жабысқақ навигация, бір бағанды контент, кең экранда екі баған (тізім + мазмұн, сұрақ + палитра) */
+:root{
+  --paper:#F1F4F9; --grid:rgba(36,66,140,.075); --surface:#FFFFFF; --surface-2:#E8EDF6;
+  --ink:#14213D; --ink-2:#56617D; --line:#D2DAE8;
+  --accent:#2346B8; --accent-ink:#FFFFFF; --hl:#FFE45C;
+  --ok:#1C8454; --ok-bg:#E2F3E9; --bad:#C2362B; --bad-bg:#FBE6E3;
+  --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0D1220; --grid:rgba(140,170,255,.06); --surface:#151C2E; --surface-2:#1D2641;
+    --ink:#E6EBF5; --ink-2:#9AA6C2; --line:#2A3556;
+    --accent:#88A6FF; --accent-ink:#0D1220; --hl:rgba(255,214,10,.32);
+    --ok:#52C98C; --ok-bg:#123020; --bad:#FF7D70; --bad-bg:#3A1815;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0D1220; --grid:rgba(140,170,255,.06); --surface:#151C2E; --surface-2:#1D2641;
+  --ink:#E6EBF5; --ink-2:#9AA6C2; --line:#2A3556;
+  --accent:#88A6FF; --accent-ink:#0D1220; --hl:rgba(255,214,10,.32);
+  --ok:#52C98C; --ok-bg:#123020; --bad:#FF7D70; --bad-bg:#3A1815;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{margin:0;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink); font:15px/1.55 var(--f-body);
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);padding:.08em .35em;border-radius:3px}
+.muted{color:var(--ink-2)}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-weight:700;font-size:clamp(28px,4.6vw,46px);line-height:1.12;letter-spacing:-.01em}
+h2{font-weight:500;font-size:20px;line-height:1.3}
+mark.hl{background:linear-gradient(transparent 56%,var(--hl) 56%,var(--hl) 92%,transparent 92%);color:inherit;padding:0 .08em}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:24px;min-height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:none}
+.brand-mark{font-family:var(--f-display);font-weight:700;font-size:13px;background:var(--ink);color:var(--surface);padding:7px 8px;border-radius:4px;letter-spacing:.04em}
+.brand-name{font-family:var(--f-display);font-weight:500;font-size:14px;line-height:1.2}
+.brand-bits{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.22em;color:var(--ink-2);font-weight:400}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{padding:8px 12px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:6px}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current]{color:var(--ink);background:var(--surface-2)}
+.cnt{font-family:var(--f-mono);font-size:11px;background:var(--bad);color:var(--surface);border-radius:9px;padding:0 6px;line-height:17px}
+@media (max-width:760px){
+  .top-in{flex-wrap:wrap;gap:2px 12px;padding-block:8px 4px}
+  nav.tabs{width:100%;margin-inline:-6px}
+}
+
+main{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.view{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+/* торлы блоктар ішіндегі ұзын мазмұн (кесте, код) бағанды кеңейтпеуі үшін */
+.panel,.qcard,.rvlist{grid-template-columns:minmax(0,1fr)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 14px/1.2 var(--f-body);padding:11px 16px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:7px 11px;font-size:13px}
+input,select{font:15px var(--f-body);padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0}
+input.mono{font-family:var(--f-mono)}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--ink-2)}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.hero-text{display:grid;gap:16px;padding-block:8px}
+.hero-text p{margin:0;max-width:58ch;font-size:16.5px;color:var(--ink-2)}
+@media (max-width:900px){.hero{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+.stat{padding:16px 20px;display:grid;gap:2px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{font-family:var(--f-display);font-weight:500;font-size:28px;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat span{font-size:13px;color:var(--ink-2)}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+.strip{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;align-items:end;margin:14px 0 10px}
+.strip i{height:16px;border-radius:2px;background:var(--ink-2);opacity:.45}
+.strip i.s2{background:var(--ink);opacity:.8}
+.strip i.s3{height:32px;background:var(--accent);opacity:1}
+.legend{display:grid;grid-template-columns:20fr 10fr 10fr;gap:10px;font-size:13px}
+.legend div{display:grid;gap:2px;min-width:0}
+.legend b{font-family:var(--f-mono);font-size:12px}
+@media (max-width:560px){.legend{grid-template-columns:1fr}}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.tcard{display:grid;gap:10px;text-align:left;padding:14px 16px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);cursor:pointer;color:var(--ink);font:inherit}
+.tcard:hover{border-color:var(--accent)}
+.tcard .tn{font-weight:600;line-height:1.3}
+.tcard .tm{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.byte{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.byte i{height:7px;border-radius:1px;background:var(--surface-2)}
+.byte i.on{background:var(--accent)}
+.byte.low i.on{background:var(--bad)}
+.spark{width:100%;height:auto;display:block}
+.weak{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.weak li{display:flex;justify-content:space-between;gap:12px;align-items:center}
+
+/* question */
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;min-width:0}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.tag{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:2px 8px;border-radius:4px;color:var(--ink)}
+.qnum{margin-left:auto;font-family:var(--f-mono)}
+.qtext{font-size:17px;line-height:1.5;margin:12px 0 14px;max-width:70ch}
+pre.code{font-family:var(--f-mono);font-size:13.5px;line-height:1.55;background:var(--surface-2);color:var(--ink);padding:14px 16px;border-radius:6px;overflow-x:auto;margin:0 0 14px;tab-size:4}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:11px 14px;border:1px solid var(--line);background:var(--surface);border-radius:6px;font:15px/1.45 var(--f-body);color:var(--ink);cursor:pointer;width:100%}
+.opt:hover:not([disabled]){border-color:var(--ink-2)}
+.opt .L{font-family:var(--f-mono);font-weight:600;width:24px;height:24px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;font-size:12px;margin-top:-1px}
+.opt .ot{min-width:0;overflow-wrap:anywhere;padding-top:1px}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.sel .L{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .L{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.bad .L{background:var(--bad);color:var(--surface);border-color:var(--bad)}
+.opt.miss{border:1px dashed var(--ok)}
+.opt.miss .ot::after{content:" · дұрыс жауап";color:var(--ok);font-size:13px}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;padding:14px 16px;border-radius:6px;background:var(--surface-2)}
+.fb.good{background:var(--ok-bg)}
+.fb.bad{background:var(--bad-bg)}
+.fb .st{font-weight:700}
+.fb.good .st{color:var(--ok)}
+.fb.bad .st{color:var(--bad)}
+.fb p{margin:6px 0 0;max-width:72ch}
+.qact{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+.ctx{background:var(--surface-2);border-radius:6px;padding:14px 16px;margin:12px 0 4px;display:grid;gap:8px;min-width:0}
+.ctx p{margin:0}
+.ctx pre.code{background:var(--surface);margin:0}
+.tw{overflow-x:auto;max-width:100%}
+.tbl{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+.tbl th{background:var(--surface-2);font-weight:600}
+.ctx .tbl th{background:var(--surface)}
+.tbl td.mono,.tbl th.mono{font-family:var(--f-mono);font-size:13px}
+.pbar{height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent)}
+
+/* practice setup */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 14px var(--f-body);padding:8px 13px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.sumlist{display:grid;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.sumlist li{display:flex;gap:10px;align-items:baseline;font-size:14px}
+.mk{font-family:var(--f-mono);font-weight:600;width:20px;flex:none}
+.mk.y{color:var(--ok)} .mk.n{color:var(--bad)} .mk.h{color:var(--ink-2)}
+
+/* theory */
+.th-grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+.th-list{display:grid;gap:2px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 80px);padding:8px}
+.th-list button{text-align:left;padding:9px 12px;border:0;background:transparent;border-radius:5px;cursor:pointer;color:var(--ink-2);font:500 14px/1.35 var(--f-body);display:flex;gap:10px}
+.th-list button span{font-family:var(--f-mono);font-size:11px;padding-top:2px;flex:none;width:18px}
+.th-list button:hover{color:var(--ink)}
+.th-list button[aria-current]{background:var(--surface-2);color:var(--ink)}
+@media (max-width:860px){
+  .th-grid{grid-template-columns:1fr}
+  .th-list{position:static;display:flex;overflow-x:auto;padding:6px}
+  .th-list button{white-space:nowrap;flex:none}
+}
+.prose{max-width:74ch;display:grid;gap:12px}
+.prose h3{font:600 17px/1.35 var(--f-body);margin:14px 0 0}
+.prose p,.prose ul{margin:0}
+.prose ul{padding-left:20px;display:grid;gap:4px}
+.formula{font-family:var(--f-mono);font-size:15px;background:var(--surface-2);padding:12px 16px;border-radius:6px;display:grid;gap:4px}
+.formula small{font-family:var(--f-body);font-size:13px;color:var(--ink-2)}
+.tip{background:var(--surface-2);border-radius:6px;padding:12px 16px}
+.tip b:first-child{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-family:var(--f-mono);color:var(--ink-2);margin-bottom:2px}
+.pow{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border:1px solid var(--line);border-radius:6px;overflow:hidden;font-family:var(--f-mono);font-size:13px;text-align:center}
+.pow div{padding:6px 2px;border-left:1px solid var(--line)}
+.pow div:first-child{border-left:0}
+.pow span{display:block;color:var(--ink-2);font-size:11px}
+@media (max-width:560px){.pow{grid-template-columns:repeat(6,minmax(0,1fr))}.pow div:nth-child(7){border-left:0}.pow div:nth-child(n+7){border-top:1px solid var(--line)}}
+
+/* exam */
+.exam-bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px 20px}
+.timer{font-family:var(--f-mono);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.exam-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media (max-width:960px){.exam-grid{grid-template-columns:1fr}.exam-grid aside{order:-1}}
+.palg{display:grid;gap:6px;margin-bottom:12px}
+.pal{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.pal button{aspect-ratio:1;font:600 11.5px var(--f-mono);border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:4px;cursor:pointer;min-width:0;padding:0}
+.pal button.ans{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.pal button.cur{outline:2px solid var(--accent);outline-offset:1px}
+.pal button.r-ok{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.pal button.r-half{background:var(--ok-bg);border-color:var(--ok);color:var(--ink)}
+.pal button.r-bad{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.confirm{background:var(--surface-2);border-radius:6px;padding:14px;display:grid;gap:10px}
+.score{font-family:var(--f-display);font-weight:700;font-size:clamp(44px,8vw,68px);line-height:1;font-variant-numeric:tabular-nums}
+.score small{font-size:.42em;font-weight:500;color:var(--ink-2)}
+.secs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.secs div{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:2px}
+.secs b{font-family:var(--f-display);font-weight:500;font-size:22px;font-variant-numeric:tabular-nums}
+.secs span{font-size:12.5px;color:var(--ink-2)}
+@media (max-width:560px){.secs{grid-template-columns:1fr}}
+details.rv{border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+details.rv summary{padding:10px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+details.rv summary::-webkit-details-marker{display:none}
+details.rv summary .sq{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+details.rv[open] summary{border-bottom:1px solid var(--line)}
+details.rv .qcard{border:0;border-radius:0 0 6px 6px}
+.rvlist{display:grid;gap:6px}
+.rules{margin:0;padding-left:20px;display:grid;gap:6px;max-width:70ch}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+.tool{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.tool .row label.f{flex:1}
+.conv{display:grid;gap:6px}
+.conv div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;background:var(--surface-2);border-radius:5px;align-items:baseline}
+.conv span{font-size:13px;color:var(--ink-2);flex:none}
+.conv b{font-family:var(--f-mono);font-weight:600;overflow-wrap:anywhere;text-align:right;min-width:0}
+.steps{font-family:var(--f-mono);font-size:13px;line-height:1.6;background:var(--surface-2);padding:10px 12px;border-radius:5px;overflow-x:auto;white-space:pre}
+.err{color:var(--bad);margin:0}
+.symbtns{display:flex;flex-wrap:wrap;gap:6px}
+.symbtns button{font:600 15px var(--f-mono);width:38px;height:34px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;cursor:pointer}
+.tt td.res,.tt th.res{background:var(--surface-2);font-weight:700}
+.tt td{text-align:center}
+.tt td.one{color:var(--ok)}
+.empty{display:grid;gap:10px;justify-items:start;padding:8px 0}
+/* class board */
+.status{font-size:13.5px;padding:10px 14px;border-radius:6px;background:var(--surface-2)}
+.status.good{background:var(--ok-bg)}
+textarea{font:12.5px/1.5 var(--f-mono);padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;resize:vertical;min-width:0;word-break:break-all}
+.lb{width:100%}
+.lb td.num,.lb th.num{text-align:right;font-family:var(--f-mono);font-size:13px}
+.lb tr.me td{background:var(--surface-2);font-weight:600}
+.src{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:6px;font-weight:400}
+.xbtn{border:0;background:transparent;color:var(--ink-2);cursor:pointer;font:600 12px var(--f-mono);padding:2px 6px;border-radius:4px}
+.xbtn:hover,.xbtn.ask{color:var(--bad)}
+.heat th.h,.heat td.h{text-align:center;font-family:var(--f-mono);font-size:12px;min-width:46px}
+.heat td.h-ok{background:var(--ok-bg);color:var(--ok)}
+.heat td.h-bad{background:var(--bad-bg);color:var(--bad)}
+.heat td.h-mid{background:var(--surface-2)}
+.heat tr.tot td{font-weight:700;border-top:2px solid var(--ink-2)}
+footer{max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 32px;font-size:13px;color:var(--ink-2)}
+footer a{color:inherit}
+@media (prefers-reduced-motion:no-preference){
+  .opt,.chip,.tcard,.btn{transition:border-color .15s,background-color .15s}
+}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#home" data-v="home">
+      <span class="brand-mark">ҰБТ</span>
+      <span class="brand-name">Информатика<span class="brand-bits">01001001</span></span>
+    </a>
+    <nav class="tabs" aria-label="Бөлімдер">
+      <a href="#home" data-v="home">Басты бет</a>
+      <a href="#theory" data-v="theory">Теория</a>
+      <a href="#practice" data-v="practice">Жаттығу</a>
+      <a href="#exam" data-v="exam">Сынақ тест</a>
+      <a href="#class" data-v="class">Сынып</a>
+      <a href="#tools" data-v="tools">Құралдар</a>
+      <a href="#mistakes" data-v="mistakes">Қателер <span class="cnt" id="mist-cnt" hidden>0</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">Бейіндік пән · 40 тапсырма · 50 балл</div>
+        <h1>Информатикадан <mark class="hl">ҰБТ-ға</mark> дайындал</h1>
+        <p>12 тақырып бойынша қысқа теория, түсіндірмесі бар жаттығулар, уақыт өлшенетін сынақ тест және санау жүйелері мен логикаға арналған құралдар. Нәтижелерің осы браузерде сақталады, ал «Сынып» бөлімінде кірсең, мектеп серверіне де жіберіледі.</p>
+        <div class="row">
+          <a class="btn primary" href="#exam">Сынақ тестті бастау</a>
+          <a class="btn" href="#practice">Жаттығуға өту</a>
+        </div>
+      </div>
+      <div class="qcard" id="daily"></div>
+    </div>
+
+    <div class="panel stats" id="stats"></div>
+
+    <div class="two">
+      <div class="panel">
+        <h2>ҰБТ құрылымы</h2>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <div class="legend">
+          <div><b>1–20</b><span>Бір дұрыс жауабы бар тапсырмалар, әрқайсысы 1 балл</span></div>
+          <div><b>21–30</b><span>Контекстік тапсырмалар, 1 балл</span></div>
+          <div><b>31–40</b><span>Бір немесе бірнеше дұрыс жауап, 2 балл</span></div>
+        </div>
+      </div>
+      <div class="panel" id="history"></div>
+    </div>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <h2>Тақырыптар</h2>
+        <span class="muted" style="font-size:13px">Жолақ — дұрыс жауаптар үлесі, 8 бит = 100%</span>
+      </div>
+      <div class="topics" id="topics" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- THEORY -->
+  <section class="view" id="v-theory" hidden>
+    <div class="th-grid">
+      <div class="panel th-list" id="th-list"></div>
+      <article class="panel" id="th-body"></article>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="view" id="v-practice" hidden></section>
+
+  <!-- EXAM -->
+  <section class="view" id="v-exam" hidden></section>
+
+  <!-- CLASS -->
+  <section class="view" id="v-class" hidden></section>
+
+  <!-- TOOLS -->
+  <section class="view" id="v-tools" hidden>
+    <div>
+      <div class="eyebrow">Құралдар</div>
+      <h1 style="font-size:clamp(24px,3.4vw,34px);margin-top:6px">Есепті тексеріп ал</h1>
+    </div>
+    <div class="tools">
+      <div class="panel tool">
+        <h2>Санау жүйелері</h2>
+        <div class="row">
+          <label class="f">Сан<input class="mono" id="cv-in" value="2024" autocomplete="off"></label>
+          <label class="f" style="flex:0 0 130px">Жүйе
+            <select id="cv-base"><option value="2">екілік (2)</option><option value="8">сегіздік (8)</option><option value="10" selected>ондық (10)</option><option value="16">оналтылық (16)</option></select>
+          </label>
+        </div>
+        <div id="cv-out"></div>
+      </div>
+      <div class="panel tool">
+        <h2>Ақиқат кестесі</h2>
+        <label class="f">Логикалық өрнек (айнымалылар: A, B, C, D)<input class="mono" id="tt-in" value="(A → B) ∧ ¬C" autocomplete="off"></label>
+        <div class="symbtns" id="tt-sym">
+          <button data-s="¬" title="ЕМЕС">¬</button><button data-s="∧" title="ЖӘНЕ">∧</button><button data-s="∨" title="НЕМЕСЕ">∨</button><button data-s="→" title="Импликация">→</button><button data-s="↔" title="Эквиваленттік">↔</button><button data-s="(">(</button><button data-s=")">)</button>
+        </div>
+        <div class="muted" style="font-size:13px">Сөзбен де жазуға болады: ЕМЕС, ЖӘНЕ, НЕМЕСЕ, not, and, or, -&gt;</div>
+        <div id="tt-out"></div>
+      </div>
+      <div class="panel tool">
+        <h2>Ақпарат көлемі</h2>
+        <div class="row">
+          <label class="f">Мән<input class="mono" id="ic-val" type="number" min="0" step="any" value="2"></label>
+          <label class="f" style="flex:0 0 130px">Бірлік
+            <select id="ic-unit"><option>бит</option><option>байт</option><option>Кбайт</option><option selected>Мбайт</option><option>Гбайт</option><option>Тбайт</option></select>
+          </label>
+        </div>
+        <div class="conv" id="ic-out"></div>
+        <h2 style="font-size:16px;margin-top:6px">Хартли формуласы N = 2<sup>i</sup></h2>
+        <label class="f">Алфавит қуаты немесе түстер саны (N)<input class="mono" id="hc-n" type="number" min="1" step="1" value="33"></label>
+        <div id="hc-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISTAKES -->
+  <section class="view" id="v-mistakes" hidden></section>
+</main>
+<footer>Тапсырмалар құрылымы ҰБТ-ның бейіндік пән форматына негізделген. Ресми өзгерістерді <a href="https://testcenter.kz" target="_blank" rel="noopener">testcenter.kz</a> сайтынан тексеріңіз.</footer>
+
+<script>
+"use strict";
+/* ============ утилиталар ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmtN = n => Number(n).toLocaleString("ru-RU", { maximumFractionDigits: 6 });
+const SUBD = "₀₁₂₃₄₅₆₇₈₉", SUPD = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+const sub = n => String(n).split("").map(c => SUBD[c]).join("");
+const sup = n => String(n).split("").map(c => SUPD[c]).join("");
+const inB = (v, b) => v.toString(b).toUpperCase() + sub(b);
+
+/* ============ тақырыптар мен теория ============ */
+const TOPICS = [
+{ id: "info", name: "Ақпарат және өлшем бірліктері", short: "Ақпарат", th: `
+<p>Ақпараттың ең кіші өлшем бірлігі — <b>бит</b>: ол 0 немесе 1 мәнін сақтайды. 8 бит = 1 <b>байт</b>. Келесі бірліктер 2<sup>10</sup> = 1024 есе үлкен.</p>
+<div class="tw"><table class="tbl"><tr><th>Бірлік</th><th>Неге тең</th><th>2-нің дәрежесімен</th></tr>
+<tr><td>1 байт</td><td>8 бит</td><td class="mono">2³ бит</td></tr>
+<tr><td>1 Кбайт</td><td>1024 байт</td><td class="mono">2¹⁰ байт = 2¹³ бит</td></tr>
+<tr><td>1 Мбайт</td><td>1024 Кбайт</td><td class="mono">2²⁰ байт</td></tr>
+<tr><td>1 Гбайт</td><td>1024 Мбайт</td><td class="mono">2³⁰ байт</td></tr>
+<tr><td>1 Тбайт</td><td>1024 Гбайт</td><td class="mono">2⁴⁰ байт</td></tr></table></div>
+<h3>Негізгі формулалар</h3>
+<div class="formula">N = 2<sup>i</sup><small>N — алфавит қуаты (символдар саны), i — бір символдың ақпараттық салмағы, бит. N екінің дәрежесі болмаса, i — 2<sup>i</sup> ≥ N болатын ең кіші бүтін сан.</small></div>
+<div class="formula">I = K · i<small>I — хабардың ақпараттық көлемі, K — хабардағы символдар саны.</small></div>
+<div class="formula">I = v · t<small>v — тасымалдау жылдамдығы (бит/с), t — уақыт (с).</small></div>
+<h3>Екінің дәрежелері</h3>
+<div class="pow"><div><span>2⁰</span>1</div><div><span>2¹</span>2</div><div><span>2²</span>4</div><div><span>2³</span>8</div><div><span>2⁴</span>16</div><div><span>2⁵</span>32</div><div><span>2⁶</span>64</div><div><span>2⁷</span>128</div><div><span>2⁸</span>256</div><div><span>2⁹</span>512</div><div><span>2¹⁰</span>1024</div></div>
+<div class="tip"><b>Есте сақта</b>Үлкен бірліктен кішіге көшкенде көбейтеміз, кішіден үлкенге — бөлеміз. Есептерді 2-нің дәрежесімен шығару жылдам: 16 Кбайт = 2⁴ · 2¹³ бит = 2¹⁷ бит.</div>` },
+
+{ id: "numsys", name: "Санау жүйелері", short: "Санау жүйелері", th: `
+<p><b>Санау жүйесі</b> — сандарды таңбалармен жазу тәсілі. <b>Позициялық</b> жүйеде цифрдың мәні оның тұрған орнына (разрядына) тәуелді: екілік, ондық, оналтылық. <b>Позициялық емес</b> жүйе — рим жүйесі: I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000.</p>
+<div class="tw"><table class="tbl"><tr><th>Жүйе</th><th>Негізі</th><th>Цифрлары</th></tr>
+<tr><td>Екілік</td><td>2</td><td class="mono">0, 1</td></tr>
+<tr><td>Сегіздік</td><td>8</td><td class="mono">0–7</td></tr>
+<tr><td>Ондық</td><td>10</td><td class="mono">0–9</td></tr>
+<tr><td>Оналтылық</td><td>16</td><td class="mono">0–9, A=10, B=11, C=12, D=13, E=14, F=15</td></tr></table></div>
+<h3>q жүйесінен ондық жүйеге</h3>
+<p>Санды жайылған түрде жазып, есептейміз:</p>
+<div class="formula">1011₂ = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 8 + 0 + 2 + 1 = 11₁₀</div>
+<h3>Ондық жүйеден q жүйесіне</h3>
+<p>Санды q-ға қалдықпен бөле береміз, қалдықтарды соңғысынан бастап жазамыз:</p>
+<div class="formula">13 : 2 = 6 (қалдық 1)<br>6 : 2 = 3 (0)<br>3 : 2 = 1 (1)<br>1 : 2 = 0 (1) → 1101₂</div>
+<h3>Екілік ↔ сегіздік, оналтылық</h3>
+<p>Екілік санды оңнан солға қарай <b>3 цифрдан</b> (триада) топтасақ — сегіздік, <b>4 цифрдан</b> (тетрада) топтасақ — оналтылық жүйе шығады.</p>
+<div class="formula">10 110 101₂ = 2 6 5 = 265₈<br>1011 0101₂ = B 5 = B5₁₆</div>
+<h3>Екілік арифметика</h3>
+<div class="formula">0 + 0 = 0 &nbsp; 0 + 1 = 1 &nbsp; 1 + 1 = 10 &nbsp; 1 + 1 + 1 = 11</div>
+<div class="tip"><b>Есте сақта</b>Екілік сан 0-мен аяқталса, ол жұп. 2ⁿ екілік жүйеде 1 мен n нөлден тұрады (2⁵ = 100000₂), ал 2ⁿ − 1 — n бірліктен (31 = 11111₂).</div>` },
+
+{ id: "logic", name: "Логика негіздері", short: "Логика", th: `
+<p><b>Тұжырым (пікір)</b> — ақиқат немесе жалған екенін айтуға болатын хабарлы сөйлем. Ақиқат = 1, жалған = 0. Сұрау, бұйрық және леп сөйлемдер тұжырым емес.</p>
+<div class="tw"><table class="tbl"><tr><th>Амал</th><th>Белгісі</th><th>Оқылуы</th><th>Ережесі</th></tr>
+<tr><td>Терістеу</td><td class="mono">¬A</td><td>ЕМЕС</td><td>мәнді керісінше өзгертеді</td></tr>
+<tr><td>Конъюнкция</td><td class="mono">A ∧ B</td><td>ЖӘНЕ</td><td>екеуі де 1 болғанда ғана 1 (логикалық көбейту)</td></tr>
+<tr><td>Дизъюнкция</td><td class="mono">A ∨ B</td><td>НЕМЕСЕ</td><td>кемінде біреуі 1 болса 1 (логикалық қосу)</td></tr>
+<tr><td>Импликация</td><td class="mono">A → B</td><td>егер A, онда B</td><td>тек 1 → 0 жағдайда 0</td></tr>
+<tr><td>Эквиваленттік</td><td class="mono">A ↔ B</td><td>тең мәнді</td><td>мәндері бірдей болса 1</td></tr></table></div>
+<div class="tw"><table class="tbl"><tr><th class="mono">A</th><th class="mono">B</th><th class="mono">¬A</th><th class="mono">A∧B</th><th class="mono">A∨B</th><th class="mono">A→B</th><th class="mono">A↔B</th></tr>
+<tr><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td></tr>
+<tr><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td><td class="mono">0</td></tr>
+<tr><td class="mono">1</td><td class="mono">0</td><td class="mono">0</td><td class="mono">0</td><td class="mono">1</td><td class="mono">0</td><td class="mono">0</td></tr>
+<tr><td class="mono">1</td><td class="mono">1</td><td class="mono">0</td><td class="mono">1</td><td class="mono">1</td><td class="mono">1</td><td class="mono">1</td></tr></table></div>
+<h3>Амалдардың орындалу реті</h3>
+<div class="formula">жақша → ¬ → ∧ → ∨ → → → ↔</div>
+<h3>Негізгі заңдар</h3>
+<ul>
+<li>Де Морган: <code>¬(A ∧ B) = ¬A ∨ ¬B</code>, <code>¬(A ∨ B) = ¬A ∧ ¬B</code></li>
+<li>Қос терістеу: <code>¬¬A = A</code></li>
+<li>Импликация: <code>A → B = ¬A ∨ B</code></li>
+<li><code>A ∨ ¬A = 1</code>, <code>A ∧ ¬A = 0</code></li>
+</ul>
+<p>n айнымалысы бар өрнектің ақиқат кестесінде <b>2ⁿ</b> жол болады. Логикалық элементтер: ЖӘНЕ (конъюнктор), НЕМЕСЕ (дизъюнктор), ЕМЕС (инвертор).</p>
+<div class="tip"><b>Есте сақта</b>Импликация «уәде» сияқты: уәде тек шарт орындалып (1), нәтиже болмағанда (0) бұзылады. Құралдар бөліміндегі ақиқат кестесі генераторымен өзіңді тексер.</div>` },
+
+{ id: "coding", name: "Ақпаратты кодтау", short: "Кодтау", th: `
+<h3>Мәтінді кодтау</h3>
+<p>Әр символға сандық код беріледі. Кеңейтілген <b>ASCII</b> — 1 символ = 8 бит (256 символ). Windows-1251, КОИ-8 — кириллицаға арналған 8 биттік кодтаулар. <b>Unicode</b> әлемнің барлық жазуын қамтиды: UTF-16 — символға 16 бит (2 байт), UTF-8 — 1-ден 4 байтқа дейін (латын әріптері 1 байт, кириллица 2 байт).</p>
+<h3>Графиканы кодтау</h3>
+<ul>
+<li><b>Растрлық</b> сурет пиксельдерден тұрады (BMP, JPEG, PNG, GIF). Үлкейткенде сапасы нашарлайды.</li>
+<li><b>Векторлық</b> сурет геометриялық фигуралардан тұрады (SVG, CDR, AI). Масштабтағанда сапасы сақталады.</li>
+</ul>
+<div class="formula">N = 2<sup>i</sup><small>N — палитрадағы түстер саны, i — түс тереңдігі (бір пиксельге қажет бит).</small></div>
+<div class="formula">V = W · H · i<small>W × H — пиксельдер саны (ені × биіктігі).</small></div>
+<p><b>RGB</b>: қызыл (Red), жасыл (Green), көк (Blue). Әр түске 8 бит → 24 бит, 2²⁴ = 16 777 216 түс. Баспада <b>CMYK</b> моделі қолданылады.</p>
+<h3>Дыбысты кодтау</h3>
+<p><b>Дискретизация</b> — дыбыс сигналын тең уақыт аралықтарымен өлшеу.</p>
+<div class="formula">V = f · i · t · k<small>f — дискретизация жиілігі (Гц), i — разрядтылық (бит), t — уақыт (с), k — арна саны: моно 1, стерео 2.</small></div>
+<p>Дыбыс форматтары: WAV, MP3, OGG. Бейне: MP4, AVI, MKV.</p>
+<div class="tip"><b>Есте сақта</b>Нәтижені байтқа айналдыру үшін 8-ге, Кбайтқа айналдыру үшін тағы 1024-ке бөл. 640 × 480 × 4 бит = 1 228 800 бит = 153 600 байт = 150 Кбайт.</div>` },
+
+{ id: "hardware", name: "Компьютер және бағдарламалық қамтамасыз ету", short: "Компьютер", th: `
+<h3>Фон Нейман принциптері</h3>
+<p>Екілік кодтау, бағдарламалық басқару, жадтың біртектілігі (бағдарлама мен деректер бір жадта), жадтың адрестелуі.</p>
+<h3>Процессор</h3>
+<p>Құрамы: <b>АЛҚ</b> (арифметикалық-логикалық құрылғы) есептеулерді орындайды, <b>басқару құрылғысы</b> командаларды басқарады, <b>регистрлер</b> мен кэш-жад аралық деректерді сақтайды. Сипаттамалары: тактілік жиілік (ГГц), разрядтылық (32/64 бит), ядролар саны.</p>
+<h3>Жад</h3>
+<ul>
+<li><b>Жедел жад (ЖЖҚ, RAM)</b> — жұмыс кезіндегі деректер. Қорек өшсе, деректер жойылады.</li>
+<li><b>Тұрақты жад (ТЖҚ, ROM)</b> — BIOS/UEFI, тек оқуға арналған.</li>
+<li><b>Сыртқы жад</b> — HDD, SSD, флеш-жинақтауыш, оптикалық дискілер: деректерді ұзақ сақтайды.</li>
+</ul>
+<div class="tw"><table class="tbl"><tr><th>Енгізу құрылғылары</th><th>Шығару құрылғылары</th></tr>
+<tr><td>пернетақта, тінтуір, сканер</td><td>монитор, принтер, проектор</td></tr>
+<tr><td>микрофон, веб-камера, джойстик</td><td>колонка, құлаққап, плоттер</td></tr></table></div>
+<p>Барлық құрылғы <b>аналық тақтаға</b> қосылады, деректер <b>шина</b> арқылы беріледі.</p>
+<h3>Бағдарламалық қамтамасыз ету</h3>
+<ul>
+<li><b>Жүйелік</b>: операциялық жүйелер (Windows, Linux, macOS, Android), драйверлер, утилиталар (антивирус, архиватор).</li>
+<li><b>Қолданбалы</b>: мәтіндік редактор, электрондық кесте, браузер, графикалық редактор.</li>
+<li><b>Бағдарламалау жүйелері</b>: компиляторлар, интерпретаторлар, IDE.</li>
+</ul>
+<h3>Файлдар</h3>
+<p>Файл аты: <code>аты.кеңейтім</code>. Толық аты (жол): <code>C:\\Мектеп\\Информатика\\test.docx</code>.</p>
+<div class="tw"><table class="tbl"><tr><th>Кеңейтім</th><th>Түрі</th></tr>
+<tr><td class="mono">.txt .docx</td><td>мәтін</td></tr><tr><td class="mono">.xlsx</td><td>электрондық кесте</td></tr>
+<tr><td class="mono">.jpg .png .bmp</td><td>сурет</td></tr><tr><td class="mono">.mp3 .wav</td><td>дыбыс</td></tr>
+<tr><td class="mono">.mp4 .avi</td><td>бейне</td></tr><tr><td class="mono">.exe</td><td>орындалатын файл</td></tr>
+<tr><td class="mono">.zip .rar .7z</td><td>архив</td></tr><tr><td class="mono">.py .html</td><td>Python бағдарламасы, веб-бет</td></tr></table></div>` },
+
+{ id: "algo", name: "Алгоритмдер", short: "Алгоритм", th: `
+<p><b>Алгоритм</b> — мақсатқа жету үшін атқарушыға берілетін нақты нұсқаулардың реттелген тізбегі. Сөз IX ғасырдағы ғалым әл-Хорезмидің есімінен шыққан.</p>
+<h3>Қасиеттері</h3>
+<ul>
+<li><b>Дискреттілік</b> — жеке қадамдарға бөлінеді.</li>
+<li><b>Түсініктілік</b> — атқарушыға түсінікті командалардан тұрады.</li>
+<li><b>Анықтылық (детерминділік)</b> — әр қадам бір мағыналы.</li>
+<li><b>Нәтижелілік</b> — шекті қадамнан кейін нәтиже береді.</li>
+<li><b>Жалпылық (көпшілікке арналғандық)</b> — бір типті есептердің бәріне жарайды.</li>
+</ul>
+<h3>Түрлері</h3>
+<p><b>Сызықтық</b> — қадамдар ретімен орындалады. <b>Тармақталу</b> — шартқа байланысты әртүрлі жол. <b>Циклдік</b> — әрекеттер қайталанады.</p>
+<div class="tw"><table class="tbl"><tr><th>Блок-схема фигурасы</th><th>Мағынасы</th></tr>
+<tr><td>Сопақ</td><td>басы / соңы</td></tr><tr><td>Тіктөртбұрыш</td><td>әрекет (есептеу)</td></tr>
+<tr><td>Ромб</td><td>шарт тексеру</td></tr><tr><td>Параллелограмм</td><td>енгізу / шығару</td></tr></table></div>
+<p>Сипаттау тәсілдері: сөздік, блок-схема, псевдокод, бағдарламалау тілі.</p>
+<h3>Іздеу және сұрыптау</h3>
+<ul>
+<li><b>Сызықтық іздеу</b> әр элементті тексереді: ең нашар жағдайда N салыстыру.</li>
+<li><b>Екілік іздеу</b> тек <b>сұрыпталған</b> тізімде жұмыс істейді: әр қадамда аралық екіге бөлінеді (шамамен log₂N қадам).</li>
+<li><b>Көпіршікті сұрыптау</b> көрші элементтерді салыстырып, орнын ауыстырады.</li>
+<li><b>Таңдау арқылы сұрыптау</b> ең кіші элементті тауып, басына қояды.</li>
+</ul>
+<div class="tip"><b>Есте сақта</b>Екі айнымалының мәнін ауыстыру үшін үшінші айнымалы қажет: <code>c = a; a = b; b = c</code>.</div>` },
+
+{ id: "python", name: "Python тілінде бағдарламалау", short: "Python", th: `
+<h3>Негізгі типтер және амалдар</h3>
+<p>Типтер: <code>int</code> (бүтін), <code>float</code> (нақты), <code>str</code> (жол), <code>bool</code> (True/False), <code>list</code> (тізім).</p>
+<div class="tw"><table class="tbl"><tr><th>Амал</th><th>Мағынасы</th><th>Мысал</th></tr>
+<tr><td class="mono">/</td><td>бөлу (нәтиже float)</td><td class="mono">7 / 2 = 3.5</td></tr>
+<tr><td class="mono">//</td><td>бүтін бөлу</td><td class="mono">7 // 2 = 3</td></tr>
+<tr><td class="mono">%</td><td>бөлу қалдығы</td><td class="mono">7 % 2 = 1</td></tr>
+<tr><td class="mono">**</td><td>дәреже</td><td class="mono">2 ** 5 = 32</td></tr>
+<tr><td class="mono">== !=</td><td>тең, тең емес</td><td class="mono">3 != 4 → True</td></tr>
+<tr><td class="mono">and or not</td><td>ЖӘНЕ, НЕМЕСЕ, ЕМЕС</td><td class="mono">not True → False</td></tr></table></div>
+<h3>Енгізу, шығару, шарт</h3>
+<pre class="code">n = int(input())      # input() әрқашан жол қайтарады
+if n % 2 == 0:
+    print("жұп")
+elif n > 100:
+    print("үлкен тақ")
+else:
+    print("тақ")</pre>
+<h3>Циклдер</h3>
+<pre class="code">for i in range(5):          # 0 1 2 3 4
+for i in range(2, 6):       # 2 3 4 5
+for i in range(10, 0, -3):  # 10 7 4 1
+while n > 0:
+    n = n // 10</pre>
+<p><code>range(start, stop, step)</code> — <b>stop мәні кірмейді</b>.</p>
+<h3>Тізімдер мен жолдар</h3>
+<pre class="code">a = [5, 2, 8, 1]
+a[0]        # 5 — индекс 0-ден басталады
+a[-1]       # 1 — соңғы элемент
+len(a)      # 4
+a.append(7) # [5, 2, 8, 1, 7]
+a[1:3]      # [2, 8] — 1 мен 2 индекстер
+sum(a), max(a), min(a), sorted(a)
+s = "Python"
+s[1:4]      # "yth"
+s.upper()   # "PYTHON"</pre>
+<h3>Функциялар</h3>
+<pre class="code">def square(x):
+    return x * x
+
+print(square(4))   # 16</pre>
+<div class="tip"><b>Есте сақта</b>Дәрежелеу оңнан солға орындалады: <code>2 ** 3 ** 2 = 2 ** 9 = 512</code>. Жолдарды қосу — біріктіру: <code>"5" + "5" = "55"</code>.</div>` },
+
+{ id: "sheets", name: "Электрондық кестелер", short: "Кестелер", th: `
+<p>Ұяшық адресі — баған әрпі мен жол нөмірі: <code>B3</code>. Ауқым — тіктөртбұрыш аймақ: <code>A1:C4</code> — 3 баған × 4 жол = 12 ұяшық. Формула <b>=</b> белгісінен басталады.</p>
+<h3>Сілтемелер</h3>
+<div class="tw"><table class="tbl"><tr><th>Түрі</th><th>Мысал</th><th>Көшіргенде</th></tr>
+<tr><td>Салыстырмалы</td><td class="mono">A1</td><td>баған да, жол да өзгереді</td></tr>
+<tr><td>Абсолютті</td><td class="mono">$A$1</td><td>өзгермейді</td></tr>
+<tr><td>Аралас</td><td class="mono">$A1</td><td>баған бекітілген, жол өзгереді</td></tr>
+<tr><td>Аралас</td><td class="mono">A$1</td><td>жол бекітілген, баған өзгереді</td></tr></table></div>
+<p>Формуланы бір баған оңға көшірсе, бекітілмеген әріптер бір әріпке жылжиды; бір жол төмен көшірсе, бекітілмеген нөмірлер 1-ге артады. Мысалы, C1-дегі <code>=A1*$B$1</code> формуласы D3-ке көшкенде <code>=B3*$B$1</code> болады.</p>
+<h3>Функциялар</h3>
+<div class="tw"><table class="tbl"><tr><th>Орысша</th><th>Ағылшынша</th><th>Не істейді</th></tr>
+<tr><td class="mono">СУММ</td><td class="mono">SUM</td><td>қосынды</td></tr>
+<tr><td class="mono">СРЗНАЧ</td><td class="mono">AVERAGE</td><td>орташа мән</td></tr>
+<tr><td class="mono">МАКС / МИН</td><td class="mono">MAX / MIN</td><td>ең үлкен / ең кіші</td></tr>
+<tr><td class="mono">СЧЁТ</td><td class="mono">COUNT</td><td>сан жазылған ұяшықтар саны</td></tr>
+<tr><td class="mono">ЕСЛИ</td><td class="mono">IF</td><td>=ЕСЛИ(шарт; ақиқат болса; жалған болса)</td></tr></table></div>
+<h3>Диаграммалар</h3>
+<p>Дөңгелек — бөліктердің бүтіндегі үлесі; гистограмма — шамаларды салыстыру; график — уақыт бойынша өзгеріс.</p>
+<div class="tip"><b>Есте сақта</b>F4 пернесі сілтеме түрін ауыстырады: A1 → $A$1 → A$1 → $A1.</div>` },
+
+{ id: "db", name: "Деректер қоры және SQL", short: "Деректер қоры", th: `
+<p><b>Деректер қоры (ДҚ)</b> — құрылымдалған деректер жиыны. <b>ДҚБЖ</b> — оны басқаратын жүйе: MySQL, PostgreSQL, SQLite, MS Access, Oracle.</p>
+<p>Модельдер: <b>реляциялық</b> (кестелік), иерархиялық (ағаш тәрізді), желілік.</p>
+<h3>Реляциялық ДҚ терминдері</h3>
+<ul>
+<li><b>Жазба</b> — кестенің жолы (бір объект туралы деректер).</li>
+<li><b>Өріс</b> — кестенің бағаны (бір қасиет).</li>
+<li><b>Бастапқы кілт</b> — әр жазбаны бірмәнді анықтайтын, қайталанбайтын өріс.</li>
+<li><b>Сыртқы кілт</b> — басқа кестенің бастапқы кілтіне сілтеме.</li>
+</ul>
+<p>Байланыстар: бір-бірге (1:1), бір-көпке (1:N), көп-көпке (M:N).</p>
+<h3>SQL сұраныстары</h3>
+<pre class="code">SELECT name, score FROM students
+WHERE score &gt; 100 ORDER BY score DESC;
+
+SELECT COUNT(*) FROM students WHERE city = 'Алматы';
+INSERT INTO students (name, score) VALUES ('Әлия', 120);
+UPDATE students SET score = 130 WHERE id = 3;
+DELETE FROM students WHERE score &lt; 50;</pre>
+<ul>
+<li><code>*</code> — барлық өрістер; <code>ASC</code> — өсу ретімен, <code>DESC</code> — кему ретімен.</li>
+<li>Агрегат функциялар: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MAX</code>, <code>MIN</code>.</li>
+<li><code>LIKE 'А%'</code> — «А» әрпінен басталатын мәндер.</li>
+</ul>` },
+
+{ id: "net", name: "Желілер және интернет", short: "Желілер", th: `
+<h3>Желі түрлері</h3>
+<p><b>Жергілікті (LAN)</b> — бір ғимарат ішінде. <b>Аймақтық (MAN)</b> — қала көлемінде. <b>Ғаламдық (WAN)</b> — ел мен әлем көлемінде, мысалы Интернет.</p>
+<h3>Топологиялар</h3>
+<p><b>Шина</b> — барлығы бір кабельге қосылған. <b>Жұлдыз</b> — барлығы орталық құрылғыға (коммутаторға) қосылған. <b>Сақина</b> — компьютерлер тұйық тізбек құрайды.</p>
+<p>Құрылғылар: <b>коммутатор</b> — желі ішіндегі қосылыс; <b>маршрутизатор</b> — желілер арасындағы бағыттау; <b>модем</b> — сандық және аналогтық сигналдарды түрлендіру.</p>
+<h3>Адрестер</h3>
+<ul>
+<li><b>IPv4</b> — 32 бит, нүктемен бөлінген 0–255 аралығындағы 4 сан: <code>192.168.0.1</code>. <b>IPv6</b> — 128 бит.</li>
+<li><b>DNS</b> домендік атауды IP-адреске түрлендіреді. <code>.kz</code> — бірінші деңгейлі домен.</li>
+<li><b>URL</b>: <code>https://www.edu.kz/docs/test.html</code> — хаттама <code>https</code>, сервер <code>www.edu.kz</code>, жол <code>/docs/</code>, файл <code>test.html</code>.</li>
+<li>Электрондық пошта: <code>login@server.kz</code>.</li>
+</ul>
+<div class="tw"><table class="tbl"><tr><th>Хаттама</th><th>Мақсаты</th></tr>
+<tr><td class="mono">HTTP / HTTPS</td><td>веб-беттер (HTTPS — шифрланған)</td></tr>
+<tr><td class="mono">FTP</td><td>файл тасымалдау</td></tr>
+<tr><td class="mono">SMTP</td><td>хат жіберу</td></tr>
+<tr><td class="mono">POP3, IMAP</td><td>хат алу</td></tr>
+<tr><td class="mono">TCP/IP</td><td>Интернеттің негізгі хаттамалар жиыны</td></tr></table></div>` },
+
+{ id: "web", name: "HTML және веб-беттер", short: "HTML", th: `
+<p><b>HTML</b> (HyperText Markup Language) — гипермәтінді белгілеу тілі. Веб-бет браузерде ашылады. Тегтер <b>жұптық</b> (<code>&lt;p&gt;...&lt;/p&gt;</code>) немесе <b>жалқы</b> (<code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;hr&gt;</code>) болады.</p>
+<pre class="code">&lt;html&gt;
+  &lt;head&gt;
+    &lt;title&gt;Қойындыдағы атау&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Тақырып&lt;/h1&gt;
+    &lt;p&gt;Абзац. &lt;a href="https://edu.kz"&gt;Сілтеме&lt;/a&gt;&lt;/p&gt;
+    &lt;img src="photo.jpg" alt="Сурет"&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre>
+<div class="tw"><table class="tbl"><tr><th>Тег</th><th>Мақсаты</th></tr>
+<tr><td class="mono">&lt;h1&gt; … &lt;h6&gt;</td><td>тақырыптар (h1 — ең үлкен)</td></tr>
+<tr><td class="mono">&lt;p&gt;, &lt;br&gt;</td><td>абзац, жаңа жол</td></tr>
+<tr><td class="mono">&lt;b&gt;, &lt;i&gt;, &lt;u&gt;</td><td>жуан, көлбеу, асты сызылған</td></tr>
+<tr><td class="mono">&lt;a href&gt;</td><td>гиперсілтеме</td></tr>
+<tr><td class="mono">&lt;img src alt&gt;</td><td>сурет</td></tr>
+<tr><td class="mono">&lt;ul&gt;, &lt;ol&gt;, &lt;li&gt;</td><td>маркерленген, нөмірленген тізім, тізім элементі</td></tr>
+<tr><td class="mono">&lt;table&gt;, &lt;tr&gt;, &lt;td&gt;, &lt;th&gt;</td><td>кесте, жол, ұяшық, тақырып ұяшығы</td></tr>
+<tr><td class="mono">&lt;hr&gt;</td><td>көлденең сызық</td></tr></table></div>
+<p>Атрибуттар: <code>href</code>, <code>src</code>, <code>alt</code>, <code>width</code>, <code>height</code>. Беттің сыртқы түрін <b>CSS</b> басқарады: <code>color</code>, <code>background-color</code>, <code>font-size</code>.</p>` },
+
+{ id: "security", name: "Ақпараттық қауіпсіздік", short: "Қауіпсіздік", th: `
+<p>Ақпараттық қауіпсіздіктің үш негізі: <b>құпиялылық</b>, <b>тұтастық</b>, <b>қолжетімділік</b>.</p>
+<h3>Зиянды бағдарламалар</h3>
+<ul>
+<li><b>Вирус</b> — басқа файлдарға жұғып көбейеді.</li>
+<li><b>Желілік құрт</b> — желі арқылы өздігінен таралады.</li>
+<li><b>Трояндық бағдарлама</b> — пайдалы бағдарлама болып көрініп, жасырын зиян келтіреді.</li>
+<li><b>Шпиондық БҚ</b> — деректерді жасырын жинайды.</li>
+<li><b>Шифрлаушы (ransomware)</b> — файлдарды шифрлап, төлем талап етеді.</li>
+</ul>
+<h3>Қорғану</h3>
+<p>Антивирус, брандмауэр (файрвол), жүйені жаңарту, резервтік көшірме, күшті құпиясөз (кемінде 12 символ: әріп, сан, таңба), екі факторлы аутентификация (құпиясөз + SMS-код).</p>
+<p><b>Фишинг</b> — жалған сайт немесе хат арқылы құпиясөзді, карта деректерін алдап алу. Бұл әлеуметтік инженерияның бір түрі.</p>
+<h3>Шифрлау</h3>
+<p><b>Симметриялық</b> — шифрлау мен ашуға бір кілт. <b>Асимметриялық</b> — ашық және жабық кілт. <b>Цезарь шифры</b> — әр әріпті алфавит бойынша k орынға ығыстыру: k = 1 болса, CAT → DBU. ЭЦҚ — электрондық цифрлық қолтаңба.</p>
+<h3>Лицензиялар</h3>
+<p>Коммерциялық (ақылы), shareware (шартты тегін), freeware (тегін), ашық кодты (open source, мысалы GPL).</p>` }
+];
+const TMAP = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+
+/* ============ сұрақтар банкі (дұрыс жауап — әрқашан бірінші нұсқа) ============ */
+const BANK = [];
+let qn = 0;
+function S(t, q, o, e, code) { BANK.push({ id: "b" + (++qn), t, k: "s", q, o, a: 0, e, code }); }
+function M(t, q, o, n, e, code) { BANK.push({ id: "b" + (++qn), t, k: "m", q, o, a: [...Array(n).keys()], e, code }); }
+
+S("info", "1 Кбайт неше битке тең?", ["8192 бит", "1024 бит", "8000 бит", "1000 бит"], "1 Кбайт = 1024 байт, 1 байт = 8 бит. 1024 · 8 = 8192 бит.");
+S("info", "Алфавит 32 символдан тұрады. Бір символ қанша ақпарат алып жүреді?", ["5 бит", "32 бит", "4 бит", "6 бит"], "N = 2ⁱ: 32 = 2⁵, демек i = 5 бит.");
+S("info", "64 символды алфавитпен жазылған 100 символдан тұратын хабардың ақпараттық көлемі қандай?", ["600 бит", "6400 бит", "100 байт", "64 байт"], "64 = 2⁶, бір символ 6 бит. I = K · i = 100 · 6 = 600 бит.");
+S("info", "Шахмат тақтасының 64 ұяшығының біреуінде фигура тұр. Фигураның орны туралы хабар қанша ақпарат береді?", ["6 бит", "8 бит", "64 бит", "3 бит"], "Тең мүмкін 64 жағдай бар: 64 = 2⁶, сондықтан 6 бит.");
+S("info", "Байланыс арнасының жылдамдығы 8192 бит/с. 16 секундта қанша ақпарат беріледі?", ["16 Кбайт", "128 Кбайт", "2 Кбайт", "131 Кбайт"], "I = v · t = 8192 · 16 = 131 072 бит. 131 072 : 8 = 16 384 байт = 16 Кбайт.");
+S("info", "2²⁰ байт неге тең?", ["1 Мбайт", "1 Кбайт", "1 Гбайт", "20 Кбайт"], "2¹⁰ байт = 1 Кбайт, 2²⁰ байт = 1024 Кбайт = 1 Мбайт.");
+S("info", "Ақпараттың ең кіші өлшем бірлігі қайсы?", ["бит", "байт", "Кбайт", "символ"], "Бит 0 немесе 1 мәнін сақтайды, бұл — ең кіші бірлік.");
+S("info", "Алфавитте 50 символ бар. Бір символды кодтауға ең аз дегенде неше бит қажет?", ["6 бит", "5 бит", "50 бит", "7 бит"], "2⁵ = 32 < 50 ≤ 64 = 2⁶, сондықтан ең аз 6 бит керек.");
+
+S("numsys", "`1011₂` санын ондық жүйеге аударыңыз.", ["11", "13", "9", "1011"], "1·2³ + 0·2² + 1·2¹ + 1·2⁰ = 8 + 0 + 2 + 1 = 11.");
+S("numsys", "Позициялық емес санау жүйесін көрсетіңіз.", ["Рим санау жүйесі", "Екілік санау жүйесі", "Ондық санау жүйесі", "Оналтылық санау жүйесі"], "Рим жүйесінде цифрдың мәні орнына тәуелді емес: X кез келген орында 10-ды білдіреді.");
+S("numsys", "Оналтылық жүйедегі F цифры ондық жүйеде нешеге тең?", ["15", "16", "14", "6"], "A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.");
+S("numsys", "Сегіздік санау жүйесінде қай цифр қолданылмайды?", ["8", "7", "0", "5"], "Негізі 8 жүйеде тек 0-ден 7-ге дейінгі цифрлар бар.");
+S("numsys", "`101₂ + 11₂` қосындысын табыңыз.", ["1000₂", "112₂", "110₂", "1110₂"], "101₂ = 5, 11₂ = 3. 5 + 3 = 8 = 1000₂.");
+S("numsys", "`110110₂` санын сегіздік жүйеге аударыңыз.", ["66₈", "54₈", "36₈", "1212₈"], "Оңнан бастап 3 цифрдан топтаймыз: 110 110 → 6 6. Жауабы 66₈ (54 — бұл санның ондық мәні).");
+S("numsys", "`2A₁₆` санын ондық жүйеге аударыңыз.", ["42", "32", "26", "210"], "2 · 16 + 10 = 42.");
+S("numsys", "Ондық 100 санын екілік жүйеде жазғанда неше бірлік болады?", ["3", "4", "2", "7"], "100 = 64 + 32 + 4 = 1100100₂ — үш бірлік.");
+
+S("logic", "`A → B` импликациясы қай жағдайда жалған?", ["A = 1, B = 0", "A = 0, B = 1", "A = 0, B = 0", "A = 1, B = 1"], "Импликация ақиқаттан жалған шыққанда ғана, яғни 1 → 0 болғанда жалған.");
+S("logic", "Үш айнымалысы бар логикалық өрнектің ақиқат кестесінде (тақырып жолынсыз) неше жол бар?", ["8", "6", "9", "3"], "n айнымалы үшін 2ⁿ жол: 2³ = 8.");
+S("logic", "`¬(A ∨ B)` өрнегіне мәндес өрнекті табыңыз.", ["¬A ∧ ¬B", "¬A ∨ ¬B", "A ∧ B", "¬A ∨ B"], "Де Морган заңы: ¬(A ∨ B) = ¬A ∧ ¬B.");
+S("logic", "Логикалық көбейту деп қай амалды атайды?", ["Конъюнкция", "Дизъюнкция", "Импликация", "Терістеу"], "Конъюнкция (ЖӘНЕ, ∧) — логикалық көбейту, дизъюнкция (НЕМЕСЕ, ∨) — логикалық қосу.");
+S("logic", "A = 1, B = 0 болғанда қай өрнек ақиқат?", ["A ∨ B", "A ∧ B", "¬A ∨ B", "A → B"], "A ∨ B = 1 ∨ 0 = 1. Қалғандары: 1 ∧ 0 = 0; 0 ∨ 0 = 0; 1 → 0 = 0.");
+S("logic", "Қай сөйлем тұжырым (пікір) болып табылады?", ["5 саны 3-тен үлкен.", "Сағат неше болды?", "Тапсырманы орында!", "Қандай тамаша күн!"], "Тұжырым — ақиқат не жалған екенін айтуға болатын хабарлы сөйлем. Сұрау, бұйрық және леп сөйлемдер тұжырым емес.");
+S("logic", "«ЖӘНЕ» логикалық элементінің шығысында 1 болуы үшін не қажет?", ["Барлық кірісте 1 болуы", "Кемінде бір кірісте 1 болуы", "Барлық кірісте 0 болуы", "Кірістердің мәндері әртүрлі болуы"], "Конъюнкция барлық операнд ақиқат болғанда ғана ақиқат.");
+S("logic", "`A → B` өрнегіне мәндес өрнек:", ["¬A ∨ B", "A ∨ ¬B", "¬A ∧ B", "A ∧ ¬B"], "Импликацияны дизъюнкция арқылы жазу: A → B = ¬A ∨ B.");
+
+S("coding", "Растрлық бейненің ең кіші элементі қалай аталады?", ["Пиксель", "Вектор", "Бит", "Палитра"], "Растрлық сурет пиксельдер торынан тұрады.");
+S("coding", "256 түсті палитрада бір пиксельге қанша бит жұмсалады?", ["8 бит", "256 бит", "16 бит", "4 бит"], "N = 2ⁱ: 256 = 2⁸, i = 8 бит.");
+S("coding", "Өлшемі 640 × 480 пиксель, 16 түсті растрлық суреттің ақпараттық көлемі қандай?", ["150 Кбайт", "300 Кбайт", "1200 Кбайт", "37,5 Кбайт"], "16 = 2⁴, i = 4 бит. V = 640 · 480 · 4 = 1 228 800 бит = 153 600 байт = 150 Кбайт.");
+S("coding", "RGB түс моделі қандай түстерден құралады?", ["Қызыл, жасыл, көк", "Көк, сары, қызыл", "Ақ, қара, сұр", "Көгілдір, күлгін, сары"], "R — Red (қызыл), G — Green (жасыл), B — Blue (көк).");
+S("coding", "Масштабтағанда сапасын жоғалтпайтын графика түрі:", ["Векторлық графика", "Растрлық графика", "Пиксельдік графика", "Нүктелік графика"], "Векторлық сурет формулалармен сипатталады, сондықтан кез келген өлшемде анық көрінеді.");
+S("coding", "«Информатика» сөзі UTF-16 кодтауында (1 символ = 16 бит) қанша орын алады?", ["22 байт", "11 байт", "176 байт", "88 бит"], "Сөзде 11 символ. 11 · 16 = 176 бит = 22 байт.");
+S("coding", "Моно дыбыс 10 секунд жазылды: дискретизация жиілігі 8000 Гц, разрядтылық 16 бит. Файл көлемі қандай?", ["160 000 байт", "1 280 000 байт", "80 000 байт", "16 000 байт"], "V = f · i · t · k = 8000 · 16 · 10 · 1 = 1 280 000 бит = 160 000 байт.");
+S("coding", "Кеңейтілген ASCII кестесінде бір символ неше битпен кодталады?", ["8 бит", "16 бит", "4 бит", "32 бит"], "Кеңейтілген ASCII кестесінде 256 символ: 256 = 2⁸, яғни 1 символ = 8 бит (1 байт).");
+
+S("hardware", "Қорек өшкенде ішіндегі деректер жойылатын жад:", ["Жедел жад (ЖЖҚ)", "Тұрақты жад (ТЖҚ)", "Қатты диск (HDD)", "Флеш-жинақтауыш"], "ЖЖҚ (RAM) энергияға тәуелді: компьютер өшкенде ондағы деректер өшеді.");
+S("hardware", "Енгізу құрылғысын көрсетіңіз.", ["Пернетақта", "Принтер", "Монитор", "Колонка"], "Пернетақта ақпаратты компьютерге енгізеді, қалғандары — шығару құрылғылары.");
+S("hardware", "Процессордың құрамына не кіреді?", ["Арифметикалық-логикалық құрылғы", "Қатты диск", "Монитор", "Принтер"], "Процессор АЛҚ, басқару құрылғысы және регистрлерден тұрады.");
+S("hardware", "Операциялық жүйені көрсетіңіз.", ["Linux", "Microsoft Word", "Google Chrome", "Python"], "Linux — ОЖ. Word — мәтіндік редактор, Chrome — браузер, Python — бағдарламалау тілі.");
+S("hardware", "Процессордың тактілік жиілігі қандай бірлікпен өлшенеді?", ["ГГц", "Гбайт", "бит/с", "пиксель"], "Тактілік жиілік герцпен өлшенеді, қазіргі процессорларда — гигагерц (ГГц).");
+S("hardware", "Файлдың толық аты: `C:\\Мектеп\\Информатика\\test.docx`. Файлдың кеңейтімі қандай?", ["docx", "test", "Информатика", "C:"], "Кеңейтім — соңғы нүктеден кейінгі бөлік: docx.");
+S("hardware", "Құрылғыны операциялық жүйемен байланыстыратын бағдарлама:", ["Драйвер", "Архиватор", "Браузер", "Компилятор"], "Драйвер ОЖ-ге нақты құрылғымен (принтер, видеокарта) жұмыс істеуге мүмкіндік береді.");
+S("hardware", "Компьютер құрылысының негізгі принциптерін (бағдарламаның жадта сақталуы, екілік кодтау) ұсынған ғалым:", ["Джон фон Нейман", "Чарльз Бэббидж", "Алан Тьюринг", "Блез Паскаль"], "Бұл принциптер 1945 жылы Джон фон Нейманның есімімен жарияланды.");
+S("hardware", "Архив файлының кеңейтімін көрсетіңіз.", ["zip", "exe", "mp3", "html"], ".zip, .rar, .7z — архив файлдары. .exe — орындалатын файл, .mp3 — дыбыс, .html — веб-бет.");
+
+S("algo", "Блок-схемада шарт қандай фигурамен белгіленеді?", ["Ромб", "Тіктөртбұрыш", "Параллелограмм", "Сопақ"], "Ромб — шарт, тіктөртбұрыш — әрекет, параллелограмм — енгізу/шығару, сопақ — басы мен соңы.");
+S("algo", "Алгоритмнің әр қадамы бір мағыналы түсінілуі — оның қай қасиеті?", ["Анықтылық", "Дискреттілік", "Нәтижелілік", "Жалпылық"], "Анықтылық (детерминділік) — әр команда бір ғана түрде түсініледі.");
+S("algo", "Бірдей әрекеттер бірнеше рет қайталанатын алгоритм түрі:", ["Циклдік", "Сызықтық", "Тармақталу", "Көмекші"], "Қайталану — циклдік алгоритм.");
+S("algo", "Екілік іздеуді қолданудың міндетті шарты қандай?", ["Тізім сұрыпталған болуы керек", "Тізімде 100-ден аз элемент болуы керек", "Элементтер жұп сан болуы керек", "Тізімде қайталанатын элемент болуы керек"], "Екілік іздеу аралықты екіге бөліп, ортаңғы элементпен салыстырады. Бұл тек реттелген тізімде дұрыс жұмыс істейді.");
+S("algo", "Алгоритм орындалғаннан кейін a мен b мәндері қандай болады?", ["a = 3, b = 5", "a = 5, b = 3", "a = 8, b = 5", "a = 3, b = 8"], "a = 5 + 3 = 8; b = 8 − 3 = 5; a = 8 − 5 = 3. Айнымалылар орын ауыстырды.", "a = 5\nb = 3\na = a + b\nb = a - b\na = a - b");
+S("algo", "Блок-схемада деректерді енгізу немесе шығару қай фигурамен белгіленеді?", ["Параллелограмм", "Ромб", "Сопақ", "Шеңбер"], "Енгізу/шығару — параллелограмм.");
+S("algo", "«Алгоритм» сөзі қай ғалымның есімінен шыққан?", ["Әл-Хорезми", "Әл-Фараби", "Ибн Сина", "Евклид"], "IX ғасырдағы математик Мұхаммед әл-Хорезмидің есімінің латынша жазылуынан шыққан.");
+S("algo", "Сызықтық іздеумен 50 элементті тізімнен ең көп дегенде неше салыстыру жасалады?", ["50", "25", "6", "49"], "Сызықтық іздеу ең нашар жағдайда әр элементті тексереді — 50 салыстыру.");
+
+S("python", "Бағдарлама нені шығарады?", ["3 2", "3.4 2", "2 3", "3 1"], "// — бүтін бөлу: 17 // 5 = 3. % — қалдық: 17 % 5 = 2.", "print(17 // 5, 17 % 5)");
+S("python", "Бағдарлама нені шығарады?", ["2 5 8", "2 5 8 11", "2 3 4 5 6 7 8 9", "3 6 9"], "range(2, 10, 3) 2-ден басталады, қадамы 3, 10 кірмейді: 2, 5, 8.", "for i in range(2, 10, 3):\n    print(i, end=' ')");
+S("python", "Бағдарлама нені шығарады?", ["15", "10", "21", "6"], "range(1, 6) — 1, 2, 3, 4, 5. Қосындысы 15.", "s = 0\nfor i in range(1, 6):\n    s += i\nprint(s)");
+S("python", "Бағдарлама нені шығарады?", ["16", "10", "8", "12"], "a[1] = 7 (индекс 0-ден басталады), a[-1] = 9 (соңғы элемент). 7 + 9 = 16.", "a = [3, 7, 1, 9]\nprint(a[1] + a[-1])");
+S("python", "Бағдарлама нені шығарады?", ["for", "nfo", "form", "orm"], "Индекстер: i=0, n=1, f=2, o=3, r=4. x[2:5] — 2, 3, 4 индекстер: «for».", "x = \"informatika\"\nprint(x[2:5])");
+S("python", "Бағдарлама нені шығарады?", ["512", "64", "36", "18"], "Дәрежелеу оңнан солға орындалады: 3 ** 2 = 9, сосын 2 ** 9 = 512.", "print(2 ** 3 ** 2)");
+S("python", "`7 / 7` өрнегінің нәтижесі қандай типте болады?", ["float", "int", "str", "bool"], "Python-да / амалы әрқашан нақты сан қайтарады: 7 / 7 = 1.0.");
+S("python", "Бағдарлама нені шығарады?", ["4", "3", "5", "10"], "n: 10 → 7 → 4 → 1 → −2. Цикл 4 рет орындалды.", "n = 10\nk = 0\nwhile n > 0:\n    n -= 3\n    k += 1\nprint(k)");
+S("python", "Бағдарлама нені шығарады?", ["11", "5", "9", "10"], "f(2) = 2 · 2 + 1 = 5, f(5) = 5 · 2 + 1 = 11.", "def f(x):\n    return x * 2 + 1\n\nprint(f(f(2)))");
+S("python", "Бағдарлама нені шығарады?", ["[1, 2, 3, 4]", "[4, 1, 2, 3]", "[1, 2, 3]", "4"], "append() элементті тізімнің соңына қосады.", "a = [1, 2, 3]\na.append(4)\nprint(a)");
+S("python", "Бағдарлама нені шығарады?", ["жұп", "тақ", "0", "Қате шығады"], "14 % 2 = 0, шарт ақиқат.", "n = 14\nif n % 2 == 0:\n    print(\"жұп\")\nelse:\n    print(\"тақ\")");
+S("python", "Пайдаланушы 5 енгізді. Бағдарлама нені шығарады?", ["55", "10", "5", "Қате шығады"], "input() жол (str) қайтарады. \"5\" + \"5\" — жолдарды біріктіру: «55».", "x = input()\nprint(x + x)");
+
+S("sheets", "A1:C3 ауқымында неше ұяшық бар?", ["9", "6", "3", "4"], "3 баған (A, B, C) × 3 жол = 9 ұяшық.");
+S("sheets", "Абсолютті сілтемені көрсетіңіз.", ["$B$2", "B2", "$B2", "B$2"], "$ белгісі баған әрпінің де, жол нөмірінің де алдында тұр — көшіргенде өзгермейді.");
+S("sheets", "C1 ұяшығында `=A1+B1` формуласы бар. Оны C2 ұяшығына көшірсе, формула қандай болады?", ["=A2+B2", "=A1+B1", "=B2+C2", "=A1+B2"], "Бір жол төмен көшіргенде салыстырмалы сілтемелердің жол нөмірі 1-ге артады.");
+S("sheets", "C1 ұяшығында `=$A$1*B1` формуласы бар. Оны D3 ұяшығына көшірсе, формула қандай болады?", ["=$A$1*C3", "=$A$1*B1", "=$B$3*C3", "=$A$1*C2"], "C1 → D3: бір баған оңға, екі жол төмен. $A$1 өзгермейді, B1 → C3.");
+S("sheets", "A1 = 4, A2 = 6, A3 = 8. `=СРЗНАЧ(A1:A3)` (AVERAGE) формуласының нәтижесі:", ["6", "18", "8", "3"], "(4 + 6 + 8) : 3 = 6.");
+S("sheets", "A1 ұяшығында 5 саны тұр. `=ЕСЛИ(A1>5;\"иә\";\"жоқ\")` формуласы нені береді?", ["жоқ", "иә", "5", "Қате"], "5 > 5 шарты жалған, сондықтан үшінші аргумент шығады: «жоқ».");
+S("sheets", "Электрондық кестеде формула қандай белгіден басталады?", ["=", "+", "$", "#"], "Формула әрқашан = белгісінен басталады.");
+S("sheets", "Бөліктердің жалпы мөлшердегі үлесін көрсетуге қай диаграмма ыңғайлы?", ["Дөңгелек диаграмма", "Сызықтық график", "Гистограмма", "Нүктелік диаграмма"], "Дөңгелек диаграмма бүтінді (100%) бөліктерге бөліп көрсетеді.");
+
+S("db", "Реляциялық деректер қорындағы кестенің жолы қалай аталады?", ["Жазба", "Өріс", "Кілт", "Сұраныс"], "Жол — жазба, баған — өріс.");
+S("db", "Кестедегі әр жазбаны бірмәнді анықтайтын өріс:", ["Бастапқы кілт", "Сыртқы кілт", "Есептелген өріс", "Мәтіндік өріс"], "Бастапқы кілттің мәні қайталанбайды, сондықтан ол жазбаны бірмәнді анықтайды.");
+S("db", "SQL тілінде деректерді таңдап алу командасы:", ["SELECT", "INSERT", "DELETE", "UPDATE"], "INSERT — қосу, DELETE — жою, UPDATE — өзгерту.");
+S("db", "SQL сұранысында нәтижені сұрыптау үшін не қолданылады?", ["ORDER BY", "GROUP BY", "WHERE", "FROM"], "ORDER BY өріс ASC/DESC — өсу немесе кему ретімен сұрыптайды. WHERE — шарт бойынша сүзу.");
+S("db", "Деректер қорын басқару жүйесі (ДҚБЖ) емес бағдарлама:", ["Adobe Photoshop", "MySQL", "SQLite", "PostgreSQL"], "Photoshop — графикалық редактор.");
+S("db", "Сұраныс не істейді?", ["Бағасы 3-тен төмен жазбаларды жояды", "Бағасы 3-тен төмен жазбаларды көрсетеді", "Барлық жазбаны жояды", "Бағасы 3-ке тең жазбаларды жояды"], "DELETE FROM ... WHERE — шартқа сәйкес жазбаларды жояды.", "DELETE FROM students WHERE grade < 3;");
+S("db", "«Бір сыныпта көп оқушы оқиды». «Сыныптар» мен «Оқушылар» кестелерінің байланыс түрі:", ["Бір-көпке (1:N)", "Бір-бірге (1:1)", "Көп-көпке (M:N)", "Байланыс жоқ"], "Бір сыныпқа көп оқушы сәйкес келеді, ал әр оқушы бір сыныпта ғана оқиды.");
+
+S("net", "Дұрыс жазылған IPv4 адресі:", ["192.168.1.15", "256.10.1.1", "192.168.1", "10.0.0.1.5"], "IPv4 — 0-ден 255-ке дейінгі төрт сан. 256 — шектен асады, қалған екеуінде сандар саны дұрыс емес.");
+S("net", "IPv4 адресінің ұзындығы қанша бит?", ["32 бит", "64 бит", "128 бит", "16 бит"], "4 сан × 8 бит = 32 бит. IPv6 — 128 бит.");
+S("net", "Домендік атауды IP-адреске түрлендіретін қызмет:", ["DNS", "FTP", "HTML", "SMTP"], "DNS (Domain Name System) — домендік атаулар жүйесі.");
+S("net", "Электрондық хат жіберу хаттамасы:", ["SMTP", "HTTP", "FTP", "DNS"], "SMTP — жіберу, POP3 және IMAP — алу.");
+S("net", "`https://edu.kz/test/index.html` адресіндегі сервер (домен) атауы:", ["edu.kz", "https", "index.html", "test"], "Хаттама — https, сервер — edu.kz, жол — /test/, файл — index.html.");
+S("net", "Барлық компьютер бір орталық құрылғыға қосылатын желі топологиясы:", ["Жұлдыз", "Шина", "Сақина", "Ағаш"], "Жұлдыз топологиясында әр компьютер орталық коммутаторға жеке кабельмен қосылады.");
+S("net", "Веб-беттерді шифрланған түрде жіберетін хаттама:", ["HTTPS", "HTTP", "FTP", "POP3"], "HTTPS — HTTP + шифрлау (S — Secure).");
+S("net", "Бір ғимарат ішіндегі компьютерлерді біріктіретін желі:", ["Жергілікті желі (LAN)", "Ғаламдық желі (WAN)", "Аймақтық желі (MAN)", "Интернет"], "LAN — Local Area Network, жергілікті желі.");
+
+S("web", "Гиперсілтеме жасайтын тег:", ["<a>", "<p>", "<img>", "<li>"], "<a href=\"адрес\">мәтін</a> — гиперсілтеме.");
+S("web", "Ең үлкен тақырыпты беретін тег:", ["<h1>", "<h6>", "<head>", "<title>"], "h1 — бірінші деңгейлі (ең үлкен) тақырып, h6 — ең кіші.");
+S("web", "Бетке сурет қоятын тег:", ["<img>", "<a>", "<pic>", "<src>"], "<img src=\"...\" alt=\"...\"> — src атрибуты сурет файлын көрсетеді.");
+S("web", "Нөмірленген тізім тегі:", ["<ol>", "<ul>", "<li>", "<dl>"], "ol — ordered list (нөмірленген), ul — маркерленген, li — тізім элементі.");
+S("web", "Кестедегі жолды беретін тег:", ["<tr>", "<td>", "<th>", "<table>"], "tr — table row (жол), td — ұяшық, th — тақырып ұяшығы.");
+S("web", "Жалқы (жабу тегі жоқ) тег:", ["<br>", "<p>", "<b>", "<table>"], "<br> жаңа жолға көшіреді және жабылмайды.");
+S("web", "HTML дегеніміз не?", ["Гипермәтінді белгілеу тілі", "Бағдарламалау тілі", "Деректер қорын басқару жүйесі", "Желілік хаттама"], "HyperText Markup Language — гипермәтінді белгілеу тілі.");
+S("web", "Браузер қойындысында көрінетін беттің атауы қай тегте жазылады?", ["<title>", "<h1>", "<body>", "<header>"], "<title> тегі <head> ішінде орналасады.");
+
+S("security", "Жалған сайт немесе хат арқылы құпиясөзді алдап алу:", ["Фишинг", "Спам", "Брандмауэр", "Резервтік көшірме"], "Фишинг — әлеуметтік инженерияның бір түрі.");
+S("security", "Пайдалы бағдарлама болып көрініп, жасырын зиян келтіретін бағдарлама:", ["Трояндық бағдарлама", "Желілік құрт", "Антивирус", "Драйвер"], "Атауы Троя атынан шыққан: сыртынан сыйлық, ішінде қауіп.");
+S("security", "Ең сенімді құпиясөзді таңдаңыз.", ["T7#qLm!2vX9p", "123456", "qwerty", "Aidana2008"], "Ұзын, бас және кіші әріп, сан мен таңба аралас құпиясөзді табу қиын. Атың мен туған жылың оңай табылады.");
+S("security", "Цезарь шифрымен (әр әріп латын алфавитінде 1 орынға ығысады) CAT сөзі қалай шифрланады?", ["DBU", "BZS", "DAT", "CBU"], "C → D, A → B, T → U.");
+S("security", "Бастапқы коды ашық, еркін таратылатын бағдарламалар:", ["Ашық кодты БҚ (open source)", "Коммерциялық БҚ", "Шартты тегін БҚ (shareware)", "Пираттық БҚ"], "Open source бағдарламалардың кодын кез келген адам оқып, өзгерте алады (мысалы, GPL лицензиясы).");
+S("security", "Екі факторлы аутентификацияның мысалы:", ["Құпиясөз және SMS-код", "Тек құпиясөз", "Логин және құпиясөз", "Екі түрлі құпиясөз"], "Екі фактор — әртүрлі дәлелдер: білетінің (құпиясөз) және өзіңде бар нәрсе (телефон).");
+S("security", "Файлдарды шифрлап, оларды ашу үшін төлем талап ететін зиянды бағдарлама:", ["Шифрлаушы (ransomware)", "Жарнамалық (adware)", "Желілік құрт", "Утилита"], "Ransomware — төлем талап ететін шифрлаушы. Резервтік көшірме одан қорғайды.");
+
+M("hardware", "Енгізу құрылғыларын таңдаңыз.", ["Пернетақта", "Тінтуір", "Сканер", "Принтер", "Монитор", "Колонка"], 3, "Принтер, монитор, колонка — шығару құрылғылары.");
+M("numsys", "Ондық 10 санына тең сандарды таңдаңыз.", ["1010₂", "12₈", "A₁₆", "1100₂", "10₁₆", "11₈"], 3, "1010₂ = 8 + 2 = 10; 12₈ = 8 + 2 = 10; A₁₆ = 10. Ал 1100₂ = 12, 10₁₆ = 16, 11₈ = 9.");
+M("python", "Python тіліндегі кірістірілген деректер типтері:", ["int", "str", "list", "char", "double", "longint"], 3, "char, double, longint — басқа тілдердің (C, Pascal) типтері.");
+M("net", "Электрондық поштамен жұмыс істейтін хаттамалар:", ["SMTP", "POP3", "IMAP", "FTP", "HTTP", "DNS"], 3, "SMTP — хат жіберу, POP3 және IMAP — хат алу. FTP — файлдар, HTTP — веб-беттер, DNS — домендер.");
+M("logic", "A = 1, B = 0 болғанда ақиқат болатын өрнектер:", ["A ∨ B", "¬B", "B → A", "A ∧ B", "A → B", "¬A"], 3, "A ∨ B = 1; ¬B = 1; B → A = 0 → 1 = 1. Ал A ∧ B = 0; A → B = 1 → 0 = 0; ¬A = 0.");
+M("web", "Жұптық тегтерді таңдаңыз.", ["<p>", "<a>", "<table>", "<br>", "<img>", "<hr>"], 3, "<br>, <img>, <hr> — жалқы тегтер, оларда жабу тегі жоқ.");
+M("sheets", "Аралас сілтемелерді таңдаңыз.", ["$A1", "B$2", "A1", "$C$3", "D4", "$E$5"], 2, "Аралас сілтемеде тек баған ($A1) немесе тек жол (B$2) бекітіледі.");
+M("security", "Зиянды бағдарламаларды таңдаңыз.", ["Вирус", "Желілік құрт", "Трояндық бағдарлама", "Антивирус", "Брандмауэр", "Архиватор"], 3, "Антивирус пен брандмауэр қорғайды, архиватор файлдарды сығады.");
+M("coding", "Растрлық графикалық файл форматтары:", ["BMP", "JPEG", "PNG", "SVG", "DOCX", "MP3"], 3, "SVG — векторлық формат, DOCX — мәтін, MP3 — дыбыс.");
+M("db", "Деректер қорын басқару жүйелері:", ["MySQL", "SQLite", "Microsoft Access", "Python", "Adobe Photoshop", "Microsoft Word"], 3, "Python — бағдарламалау тілі, Photoshop — графикалық редактор, Word — мәтіндік редактор.");
+M("algo", "Алгоритмнің қасиеттері:", ["Дискреттілік", "Нәтижелілік", "Анықтылық", "Кездейсоқтық", "Шексіздік", "Көпмағыналылық"], 3, "Алгоритм дискретті, анық, нәтижелі, түсінікті және жалпы болуы керек.");
+M("info", "1 Кбайт-қа тең шамалар:", ["1024 байт", "8192 бит", "2¹³ бит", "1000 байт", "2¹⁰ бит", "1/1024 Гбайт"], 3, "1 Кбайт = 2¹⁰ байт = 2¹³ бит = 8192 бит. 1/1024 Гбайт = 1 Мбайт.");
+M("python", "Нәтижесі 3-ке тең өрнектер:", ["7 // 2", "15 % 4", "len(\"abc\")", "7 / 2", "2 ** 3", "int(\"33\")"], 3, "7 // 2 = 3; 15 % 4 = 3; len(\"abc\") = 3. Ал 7 / 2 = 3.5; 2 ** 3 = 8; int(\"33\") = 33.");
+M("hardware", "Сыртқы (ұзақ мерзімді) жад құрылғылары:", ["Қатты диск (HDD)", "SSD", "Флеш-жинақтауыш", "Жедел жад (RAM)", "Кэш-жад", "Процессор регистрі"], 3, "RAM, кэш және регистрлер — ішкі жад, қорек өшсе тазарады.");
+M("net", "Дұрыс жазылған IPv4 адрестері:", ["10.0.0.1", "172.16.254.3", "8.8.8.8", "300.1.1.1", "192.168.1", "1.2.3.4.5"], 3, "IPv4 — 0–255 аралығындағы дәл 4 сан.");
+M("numsys", "Жұп сандарды таңдаңыз.", ["1010₂", "110₂", "16₈", "111₂", "15₈", "1B₁₆"], 3, "1010₂ = 10, 110₂ = 6, 16₈ = 14 — жұп. 111₂ = 7, 15₈ = 13, 1B₁₆ = 27 — тақ.");
+M("web", "Кестеге қатысты тегтер:", ["<table>", "<tr>", "<td>", "<ul>", "<li>", "<img>"], 3, "<ul> мен <li> — тізім тегтері, <img> — сурет.");
+
+/* ============ контекстік тапсырмалар ============ */
+const CONTEXTS = [
+{ id: "c1", t: "python", title: "Тізімді талдау", html: `<p>Оқушы тізімдегі сандарды талдайтын бағдарлама жазды:</p>
+<pre class="code">nums = [12, 5, 8, 21, 3, 14]
+s = 0
+k = 0
+for x in nums:
+    if x % 2 == 0:
+        s += x
+    else:
+        k += 1
+print(s, k)</pre>`, qs: [
+  ["Бағдарлама шығаратын s мәні қандай?", ["34", "29", "63", "26"], "Жұп сандар: 12 + 8 + 14 = 34."],
+  ["Бағдарлама шығаратын k мәні қандай?", ["3", "2", "4", "6"], "k тақ сандарды санайды: 5, 21, 3 — үшеу."],
+  ["Бағдарламаға `print(len(nums))` жолын қосса, не шығады?", ["6", "5", "7", "63"], "Тізімде 6 элемент бар."],
+  ["`nums[2]` элементінің мәні қандай?", ["8", "5", "21", "12"], "Индекс 0-ден басталады: nums[0] = 12, nums[1] = 5, nums[2] = 8."],
+  ["Шартты `x % 3 == 0` деп өзгертсе, s мәні қандай болады?", ["36", "33", "21", "12"], "3-ке бөлінетіндер: 12, 21, 3. Қосындысы 36."]
+]},
+{ id: "c2", t: "db", title: "Оқушылар кестесі", html: `<p>Мектептің деректер қорындағы <code>students</code> кестесі:</p>
+<div class="tw"><table class="tbl"><tr><th>id</th><th>name</th><th>class</th><th>score</th><th>city</th></tr>
+<tr><td>1</td><td>Айгерім</td><td>11А</td><td>112</td><td>Алматы</td></tr>
+<tr><td>2</td><td>Нұрлан</td><td>11Ә</td><td>98</td><td>Астана</td></tr>
+<tr><td>3</td><td>Дана</td><td>11А</td><td>125</td><td>Шымкент</td></tr>
+<tr><td>4</td><td>Ерлан</td><td>11Б</td><td>87</td><td>Алматы</td></tr>
+<tr><td>5</td><td>Мадина</td><td>11Ә</td><td>131</td><td>Астана</td></tr>
+<tr><td>6</td><td>Тимур</td><td>11А</td><td>104</td><td>Алматы</td></tr></table></div>`, qs: [
+  ["`SELECT name FROM students WHERE score > 110;` сұранысы неше жол қайтарады?", ["3", "2", "4", "5"], "110-нан жоғары: 112 (Айгерім), 125 (Дана), 131 (Мадина)."],
+  ["`SELECT COUNT(*) FROM students WHERE city = 'Астана';` нәтижесі:", ["2", "3", "1", "6"], "Астанадан — Нұрлан мен Мадина."],
+  ["`SELECT name FROM students ORDER BY score DESC;` нәтижесінде бірінші тұрған есім:", ["Мадина", "Ерлан", "Айгерім", "Дана"], "DESC — кему реті. Ең жоғары балл 131 — Мадина."],
+  ["`SELECT MAX(score) FROM students WHERE class = '11А';` нәтижесі:", ["125", "131", "112", "104"], "11А сыныбы: 112, 125, 104. Ең үлкені 125."],
+  ["`SELECT name FROM students WHERE city = 'Алматы' AND score > 100;` нәтижесі:", ["Айгерім, Тимур", "Айгерім, Ерлан, Тимур", "Айгерім", "Дана, Мадина"], "Алматыдан: Айгерім (112), Ерлан (87), Тимур (104). 100-ден жоғары — Айгерім мен Тимур."]
+]},
+{ id: "c3", t: "sheets", title: "Кеңсе тауарлары", html: `<p>Сынып жетекшісі кеңсе тауарларының есебін электрондық кестеде жүргізеді:</p>
+<div class="tw"><table class="tbl"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+<tr><th>1</th><td>Тауар</td><td>Бағасы</td><td>Саны</td><td>Сомасы</td></tr>
+<tr><th>2</th><td>Дәптер</td><td>150</td><td>10</td><td class="mono">=B2*C2</td></tr>
+<tr><th>3</th><td>Қалам</td><td>200</td><td>5</td><td class="mono">=B3*C3</td></tr>
+<tr><th>4</th><td>Сызғыш</td><td>350</td><td>2</td><td class="mono">=B4*C4</td></tr>
+<tr><th>5</th><td>Барлығы</td><td></td><td class="mono">=СУММ(C2:C4)</td><td class="mono">=СУММ(D2:D4)</td></tr></table></div>`, qs: [
+  ["D2 ұяшығының мәні қандай?", ["1500", "160", "150", "1050"], "150 · 10 = 1500."],
+  ["D5 ұяшығының мәні қандай?", ["3200", "700", "3000", "17"], "1500 + 1000 + 700 = 3200."],
+  ["C5 ұяшығының мәні қандай?", ["17", "3200", "3", "15"], "10 + 5 + 2 = 17."],
+  ["D2-ге `=$B$2*C2` жазып, оны D4-ке көшірсе, D4 мәні қандай болады?", ["300", "700", "1500", "350"], "D4-те =$B$2*C4 болады: 150 · 2 = 300."],
+  ["Бастапқы кестеде E4 ұяшығына `=ЕСЛИ(D4>1000;\"көп\";\"аз\")` жазылды. Нәтиже:", ["аз", "көп", "700", "Қате"], "D4 = 350 · 2 = 700. 700 > 1000 жалған, сондықтан «аз»."]
+]},
+{ id: "c4", t: "coding", title: "Фотосуретті жүктеу", html: `<p>Айдана мектеп сайтына фотосурет жүктемек. Сурет өлшемі <b>1024 × 768</b> пиксель, түс тереңдігі <b>24 бит</b>, файл сығылмаған. Сайт <b>2 Мбайттан</b> үлкен файлды қабылдамайды. Интернет жылдамдығы — <b>2 Мбит/с</b> (1 Мбит = 2²⁰ бит).</p>`, qs: [
+  ["Суреттің палитрасында неше түс болуы мүмкін?", ["16 777 216", "24", "256", "65 536"], "N = 2ⁱ = 2²⁴ = 16 777 216."],
+  ["Сурет файлының көлемі қандай?", ["2,25 Мбайт", "18 Мбайт", "2 Мбайт", "0,75 Мбайт"], "1024 · 768 · 24 = 18 874 368 бит = 2 359 296 байт = 2304 Кбайт = 2,25 Мбайт."],
+  ["Файлды сайтқа жүктеуге бола ма?", ["Жоқ, файл 2 Мбайттан үлкен", "Иә, файл 2 Мбайттан кіші", "Иә, файл дәл 2 Мбайт", "Жоқ, файл 18 Мбайт"], "2,25 Мбайт > 2 Мбайт."],
+  ["Түс тереңдігін 16 битке азайтса, файл көлемі қандай болады?", ["1,5 Мбайт", "1,125 Мбайт", "2,25 Мбайт", "3 Мбайт"], "1024 · 768 · 2 байт = 1 572 864 байт = 1536 Кбайт = 1,5 Мбайт."],
+  ["24 биттік файлды 2 Мбит/с жылдамдықпен жіберуге неше секунд кетеді?", ["9 с", "18 с", "1,125 с", "4,5 с"], "2,25 Мбайт = 18 Мбит. 18 : 2 = 9 секунд."]
+]}
+];
+const CTX = Object.fromEntries(CONTEXTS.map(c => [c.id, c]));
+const CTXQ = [];
+CONTEXTS.forEach(c => c.qs.forEach((x, j) => CTXQ.push({ id: c.id + "-" + j, t: c.t, k: "s", q: x[0], o: x[1], a: 0, e: x[2], ctx: c.id })));
+const ALLQ = Object.fromEntries([...BANK, ...CTXQ].map(q => [q.id, q]));
+
+/* ============ логикалық өрнек талдағышы ============ */
+function parseLogic(src) {
+  let s = String(src).toUpperCase()
+    .replace(/<->|<=>|==|↔/g, " ↔ ")
+    .replace(/->|=>|→/g, " → ")
+    .replace(/НЕМЕСЕ|\bOR\b|\|\||\||∨|\+/g, " ∨ ")
+    .replace(/ЖӘНЕ|\bAND\b|&&|&|∧|\*/g, " ∧ ")
+    .replace(/ЕМЕС|\bNOT\b|!|¬|~/g, " ¬ ");
+  const tk = [];
+  for (const ch of s) {
+    if (/\s/.test(ch)) continue;
+    if ("¬∧∨→↔()".includes(ch) || /[A-Z01]/.test(ch)) tk.push(ch);
+    else throw new Error("Түсініксіз таңба: «" + ch + "»");
+  }
+  let p = 0;
+  const peek = () => tk[p], next = () => tk[p++];
+  const vars = new Set();
+  function eq() { let l = imp(); while (peek() === "↔") { next(); const a = l, b = imp(); l = e => a(e) === b(e); } return l; }
+  function imp() { const l = or(); if (peek() === "→") { next(); const r = imp(); return e => !l(e) || r(e); } return l; }
+  function or() { let l = and(); while (peek() === "∨") { next(); const a = l, b = and(); l = e => a(e) || b(e); } return l; }
+  function and() { let l = not(); while (peek() === "∧") { next(); const a = l, b = not(); l = e => a(e) && b(e); } return l; }
+  function not() { if (peek() === "¬") { next(); const x = not(); return e => !x(e); } return atom(); }
+  function atom() {
+    const t = next();
+    if (t === undefined) throw new Error("Өрнек толық емес");
+    if (t === "(") { const x = eq(); if (next() !== ")") throw new Error("Жабылатын жақша жетіспейді"); return x; }
+    if (t === "0") return () => false;
+    if (t === "1") return () => true;
+    if (/[A-Z]/.test(t)) { vars.add(t); return e => !!e[t]; }
+    throw new Error("Күтілмеген таңба: «" + t + "»");
+  }
+  if (!tk.length) throw new Error("Өрнек бос");
+  const fn = eq();
+  if (p < tk.length) throw new Error("Артық таңба: «" + tk[p] + "»");
+  return { fn, vars: [...vars].sort() };
+}
+function truthRows(ex) {
+  const { fn, vars } = parseLogic(ex);
+  const rows = [];
+  for (let r = 0; r < (1 << vars.length); r++) {
+    const env = {}; vars.forEach((v, i) => env[v] = (r >> (vars.length - 1 - i)) & 1);
+    rows.push({ env, v: fn(env) ? 1 : 0 });
+  }
+  return { vars, rows };
+}
+
+/* ============ генераторлар (шексіз жаттығу) ============ */
+function opts(correct, cands) {
+  const o = [String(correct)];
+  for (const c of cands) { const s = String(c); if (s && !o.includes(s) && !/^-|NaN|undefined|Infinity/.test(s)) o.push(s); if (o.length === 4) break; }
+  return o.length === 4 ? o : null;
+}
+const powSum = n => { const parts = []; for (let k = 15; k >= 0; k--) if (n & (1 << k)) parts.push(2 ** k); return parts.join(" + "); };
+const popc = n => n.toString(2).split("").filter(c => c === "1").length;
+const LOGIC_T = ["A ∧ ¬B", "(A ∨ B) ∧ C", "¬A ∨ (B ∧ C)", "(A → B) ∧ C", "A ↔ ¬B", "¬(A ∧ B) ∨ C", "(A ∨ ¬C) ∧ B", "A → (B ∨ C)", "(A ∧ B) ∨ (¬A ∧ C)", "¬(A ∨ B) → C", "(A ↔ B) ∨ C", "¬A ∧ (B ∨ ¬C)", "A ∨ B → C", "¬B → A"];
+const COLS = "ABCDEFGH";
+
+const GENS = {
+  numsys: [
+    () => { const n = rnd(19, 250), c = n.toString(2);
+      return { q: `\`${n}₁₀\` санын екілік жүйеге аударыңыз.`, o: opts(inB(n, 2), [inB(n + 1, 2), inB(n ^ 2, 2), inB(n - 1, 2), inB(n ^ 8, 2), c.split("").reverse().join("") + "₂"]),
+        e: `${n} = ${powSum(n)}. Әр қосылғыш 2-нің дәрежесі, сондықтан ${c}₂.` }; },
+    () => { const n = rnd(19, 250), c = n.toString(2);
+      return { q: `\`${c}₂\` санын ондық жүйеге аударыңыз.`, o: opts(n, [n + 1, n - 1, n ^ 4, n + 2, n ^ 16]),
+        e: `Бірліктер тұрған разрядтардың салмақтарын қосамыз: ${powSum(n)} = ${n}.` }; },
+    () => { const n = rnd(26, 255), h = n.toString(16).toUpperCase(), d = h.split("").map(x => parseInt(x, 16));
+      return { q: `\`${h}₁₆\` санын ондық жүйеге аударыңыз.`, o: opts(n, [d.length === 2 ? d[0] * 10 + d[1] : n + 10, n + 16, n - 16, n + 1, n - 1]),
+        e: d.length === 2 ? `${h[0]} · 16 + ${h[1]} = ${d[0]} · 16 + ${d[1]} = ${n}.` : `${n}.` }; },
+    () => { const n = rnd(40, 255), c = n.toString(2), pad = c.padStart(Math.ceil(c.length / 4) * 4, "0");
+      return { q: `\`${c}₂\` санын оналтылық жүйеге аударыңыз.`, o: opts(inB(n, 16), [inB(n ^ 16, 16), inB(n ^ 1, 16), inB(n + 1, 16), inB(n - 1, 16), n.toString(8) + "₁₆"]),
+        e: `Оңнан бастап 4 цифрдан топтаймыз: ${pad.match(/..../g).join(" ")} → ${n.toString(16).toUpperCase()}₁₆.` }; },
+    () => { const n = rnd(40, 255), c = n.toString(2), pad = c.padStart(Math.ceil(c.length / 3) * 3, "0");
+      return { q: `\`${c}₂\` санын сегіздік жүйеге аударыңыз.`, o: opts(inB(n, 8), [inB(n ^ 8, 8), inB(n ^ 1, 8), inB(n + 1, 8), n + "₈", inB(n - 1, 8)]),
+        e: `Оңнан бастап 3 цифрдан топтаймыз: ${pad.match(/.../g).join(" ")} → ${n.toString(8)}₈.` }; },
+    () => { const n = rnd(30, 255), k = popc(n);
+      return { q: `Ондық ${n} санының екілік жазылуында неше бірлік бар?`, o: opts(k, [k + 1, k - 1, k + 2, n.toString(2).length, k - 2]),
+        e: `${n} = ${n.toString(2)}₂ — ${k} бірлік.` }; },
+    () => { const a = rnd(5, 31), b = rnd(5, 31), s = a + b;
+      return { q: `\`${a.toString(2)}₂ + ${b.toString(2)}₂\` қосындысын табыңыз.`, o: opts(inB(s, 2), [inB(a ^ b, 2), inB(s + 1, 2), inB(s - 1, 2), inB(s + 2, 2)]),
+        e: `${a.toString(2)}₂ = ${a}, ${b.toString(2)}₂ = ${b}. ${a} + ${b} = ${s} = ${s.toString(2)}₂.` }; },
+    () => { let v; do { v = [rnd(20, 120), rnd(20, 120), rnd(20, 120), rnd(20, 120)]; } while (new Set(v).size < 4);
+      const bases = shuffle([2, 8, 10, 16]), reps = v.map((x, i) => inB(x, bases[i])), mx = Math.max(...v), ci = v.indexOf(mx);
+      return { q: "Ең үлкен санды табыңыз.", o: [reps[ci], ...reps.filter((_, i) => i !== ci)],
+        e: "Ондық жүйеге аударып салыстырамыз: " + reps.map((r, i) => `${r} = ${v[i]}`).join("; ") + "." }; }
+  ],
+  info: [
+    () => { const i = rnd(2, 8), N = 2 ** i;
+      return { q: `Алфавит қуаты ${N}. Бір символдың ақпараттық салмағы қандай?`, o: opts(i + " бит", [(i + 1) + " бит", (i - 1) + " бит", N + " бит", (i * 2) + " бит"]), e: `N = 2ⁱ: ${N} = 2${sup(i)}, i = ${i} бит.` }; },
+    () => { const i = rnd(3, 8), N = 2 ** i, K = rnd(4, 40) * 8, B = K * i / 8;
+      return { q: `${N} символды алфавитпен жазылған ${K} символдық хабардың көлемі неше байт?`, o: opts(fmtN(B) + " байт", [fmtN(K * i) + " байт", fmtN(K) + " байт", fmtN(B * 2) + " байт", fmtN(B + K / 8) + " байт"]),
+        e: `${N} = 2${sup(i)}, бір символ ${i} бит. I = ${K} · ${i} = ${fmtN(K * i)} бит = ${fmtN(B)} байт.` }; },
+    () => { const x = pick([2, 3, 4, 5, 8, 16, 32]);
+      return { q: `${x} Кбайт неше битке тең?`, o: opts(fmtN(x * 8192), [fmtN(x * 1024), fmtN(x * 8000), fmtN(x * 1000), fmtN(x * 8 * 1024 * 1024)]), e: `${x} · 1024 · 8 = ${fmtN(x * 8192)} бит.` }; },
+    () => { const v = pick([512, 1024, 2048, 4096, 8192]), kb = pick([1, 2, 4, 8, 16]), t = kb * 8192 / v;
+      return { q: `Жылдамдығы ${fmtN(v)} бит/с арна арқылы ${kb} Кбайт файл қанша секундта беріледі?`, o: opts(fmtN(t) + " с", [fmtN(t / 8) + " с", fmtN(t * 2) + " с", fmtN(t / 2) + " с", fmtN(t * 8) + " с"]),
+        e: `${kb} Кбайт = ${kb} · 8192 = ${fmtN(kb * 8192)} бит. t = I : v = ${fmtN(kb * 8192)} : ${fmtN(v)} = ${fmtN(t)} с.` }; }
+  ],
+  logic: [
+    () => { const ex = pick(LOGIC_T), { vars, rows } = truthRows(ex), n = rows.length, c = rows.filter(r => r.v).length;
+      const list = rows.filter(r => r.v).map(r => vars.map(v => r.env[v]).join("")).join(", ");
+      return { q: `\`${ex}\` өрнегі ақиқат кестесінің неше жолында ақиқат (1) болады?`, o: opts(c, [c + 1, c - 1, n - c, c + 2, c - 2].filter(x => x >= 0 && x <= n)),
+        e: `${vars.length} айнымалы → ${n} жол. Өрнек ${c} жолда 1-ге тең` + (c ? ` (${vars.join("")} = ${list}).` : ".") }; },
+    () => { const env = { A: rnd(0, 1), B: rnd(0, 1), C: rnd(0, 1) }, ev = shuffle(LOGIC_T).map(x => ({ x, v: parseLogic(x).fn(env) }));
+      const tr = ev.filter(z => z.v), fl = ev.filter(z => !z.v);
+      if (!tr.length || fl.length < 3) return null;
+      return { q: `A = ${env.A}, B = ${env.B}, C = ${env.C} болғанда қай өрнек ақиқат?`, o: [tr[0].x, fl[0].x, fl[1].x, fl[2].x],
+        e: `Мәндерді қойып есептейміз: ${tr[0].x} = 1, ал ${fl[0].x}, ${fl[1].x}, ${fl[2].x} өрнектері 0-ге тең.` }; }
+  ],
+  coding: [
+    () => { for (let k = 0; k < 60; k++) { const W = pick([64, 128, 256, 320, 512, 640, 800, 1024]), H = pick([64, 128, 240, 256, 480, 512, 600, 768]), N = pick([2, 4, 16, 256, 65536]), i = Math.log2(N), KB = W * H * i / 8 / 1024;
+        if (!Number.isInteger(KB)) continue;
+        return { q: `Өлшемі ${W} × ${H} пиксель, ${fmtN(N)} түсті суреттің ақпараттық көлемі қандай?`, o: opts(fmtN(KB) + " Кбайт", [fmtN(KB * 8) + " Кбайт", fmtN(KB * 2) + " Кбайт", fmtN(KB / 2) + " Кбайт", fmtN(KB * 4) + " Кбайт"]),
+          e: `${fmtN(N)} = 2${sup(i)}, i = ${i} бит. V = ${W} · ${H} · ${i} = ${fmtN(W * H * i)} бит = ${fmtN(W * H * i / 8)} байт = ${fmtN(KB)} Кбайт.` }; } return null; },
+    () => { const i = pick([2, 3, 4, 5, 6, 7, 8, 10, 12, 16]), N = 2 ** i;
+      return { q: `Палитрасында ${fmtN(N)} түс бар суреттің бір пикселіне неше бит қажет?`, o: opts(i + " бит", [(i + 1) + " бит", (i - 1) + " бит", (i * 2) + " бит", fmtN(N / 8) + " бит"]), e: `N = 2ⁱ: ${fmtN(N)} = 2${sup(i)}, i = ${i} бит.` }; }
+  ],
+  python: [
+    () => { const a = rnd(0, 5), c = rnd(1, 3), b = a + rnd(5, 12), vals = []; for (let i = a; i < b; i += c) vals.push(i);
+      const s = vals.reduce((x, y) => x + y, 0), r = c === 1 ? `range(${a}, ${b})` : `range(${a}, ${b}, ${c})`;
+      return { q: "Бағдарлама нені шығарады?", code: `s = 0\nfor i in ${r}:\n    s += i\nprint(s)`, o: opts(s, [s + b, s - a + (a ? 0 : vals[1]), vals.length, s + c, s - vals[vals.length - 1]]),
+        e: `i мәндері: ${vals.join(", ")} (${b} кірмейді). Қосындысы ${s}.` }; },
+    () => { const a = rnd(20, 99), b = rnd(3, 9), q = Math.floor(a / b), r = a % b;
+      return { q: "Бағдарлама нені шығарады?", code: `print(${a} // ${b}, ${a} % ${b})`, o: opts(`${q} ${r}`, [`${r} ${q}`, `${q + 1} ${r}`, `${q} ${r + 1}`, `${(a / b).toFixed(1)} ${r}`]),
+        e: `${a} = ${b} · ${q} + ${r}. // — бүтін бөлігі ${q}, % — қалдығы ${r}.` }; },
+    () => { let arr; do { arr = Array.from({ length: 5 }, () => rnd(1, 20)); } while (new Set(arr).size < 5);
+      const i = rnd(0, 4), j = rnd(1, 5), c = arr[i] + arr[5 - j];
+      return { q: "Бағдарлама нені шығарады?", code: `a = [${arr.join(", ")}]\nprint(a[${i}] + a[-${j}])`, o: opts(c, [arr[(i + 1) % 5] + arr[5 - j], arr[i] + arr[j % 5], arr[i] + arr[(6 - j) % 5], c + 1, c - 1]),
+        e: `a[${i}] = ${arr[i]} (индекс 0-ден), a[-${j}] = ${arr[5 - j]} (соңынан ${j}-ші). ${arr[i]} + ${arr[5 - j]} = ${c}.` }; }
+  ],
+  sheets: [
+    () => { const c1 = rnd(0, 3), c2 = c1 + rnd(1, 4), r1 = rnd(1, 5), r2 = r1 + rnd(1, 6), cols = c2 - c1 + 1, rows = r2 - r1 + 1;
+      return { q: `${COLS[c1]}${r1}:${COLS[c2]}${r2} ауқымында неше ұяшық бар?`, o: opts(cols * rows, [cols + rows, (cols - 1) * (rows - 1), (c2 - c1) * rows, cols * (rows + 1)]),
+        e: `${cols} баған (${COLS[c1]}–${COLS[c2]}) × ${rows} жол (${r1}–${r2}) = ${cols * rows} ұяшық.` }; },
+    () => { const sc = rnd(2, 3), sr = rnd(1, 4), dc = rnd(0, 2), dr = rnd(1, 4), op = pick(["+", "*"]);
+      const r1 = { c: rnd(0, sc - 1), r: rnd(1, 4), fc: 0, fr: 0 }, ty = pick(["abs", "col", "row"]);
+      const r2 = { c: rnd(0, sc - 1), r: rnd(1, 4), fc: ty !== "row" ? 1 : 0, fr: ty !== "col" ? 1 : 0 };
+      if (r2.c === r1.c && r2.r === r1.r) r2.r = r1.r === 4 ? 1 : r1.r + 1;
+      const st = x => (x.fc ? "$" : "") + COLS[x.c] + (x.fr ? "$" : "") + x.r;
+      const sh = (x, mc, mr) => ({ c: x.fc ? x.c : x.c + mc, r: x.fr ? x.r : x.r + mr, fc: x.fc, fr: x.fr });
+      const all = (x, mc, mr) => ({ c: x.c + mc, r: x.r + mr, fc: x.fc, fr: x.fr });
+      const F = (a, b) => "=" + st(a) + op + st(b);
+      const src = COLS[sc] + sr, dst = COLS[sc + dc] + (sr + dr);
+      return { q: `${src} ұяшығында \`${F(r1, r2)}\` формуласы бар. Оны ${dst} ұяшығына көшірсе, формула қандай болады?`,
+        o: opts(F(sh(r1, dc, dr), sh(r2, dc, dr)), [F(r1, r2), F(all(r1, dc, dr), all(r2, dc, dr)), F(sh(r1, 0, dr), sh(r2, 0, dr)), F(sh(r1, dc, 0), sh(r2, dc, 0)), F(sh(r1, dc, dr), r2)]),
+        e: `${src} → ${dst}: ${dc} баған оңға, ${dr} жол төмен. $ белгісі бар бөлік өзгермейді, қалғаны жылжиды.` }; }
+  ]
+};
+function gen(t) {
+  for (let k = 0; k < 30; k++) {
+    const r = pick(GENS[t])();
+    if (r && r.o) return Object.assign(r, { id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t, k: "s", a: 0, gen: true });
+  }
+  return pick(BANK.filter(q => q.t === t));
+}
+
+/* ============ сақтау ============ */
+const KEY = "ubt-informatika-v1";
+let ST = { stats: {}, mistakes: [], exams: [], days: [], solved: 0, prof: { name: "", cls: "" }, imported: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) ST = Object.assign(ST, JSON.parse(raw)); } catch (e) { }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } }
+const dstr = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function record(q, correct) {
+  const s = ST.stats[q.t] || (ST.stats[q.t] = { a: 0, c: 0 });
+  s.a++; if (correct) s.c++;
+  ST.solved++;
+  const d = dstr(new Date()); if (!ST.days.includes(d)) { ST.days.push(d); if (ST.days.length > 400) ST.days.shift(); }
+  const idx = ST.mistakes.findIndex(m => m.id === q.id);
+  if (!correct && idx < 0) ST.mistakes.push(q.gen ? { id: q.id, g: { id: q.id, t: q.t, k: q.k, q: q.q, o: q.o, a: q.a, e: q.e, code: q.code, gen: true } } : { id: q.id });
+  if (correct && idx >= 0) ST.mistakes.splice(idx, 1);
+  if (ST.mistakes.length > 200) ST.mistakes.shift();
+  save(); updateBadge(); scheduleSync();
+}
+function streak() { const set = new Set(ST.days), d = new Date(); let n = 0; if (!set.has(dstr(d))) d.setDate(d.getDate() - 1); while (set.has(dstr(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+function mistakeQs() { return ST.mistakes.map(m => m.g || ALLQ[m.id]).filter(Boolean); }
+function updateBadge() { const n = mistakeQs().length, b = $("#mist-cnt"); b.textContent = n; b.hidden = !n; }
+
+/* ============ сұрақ карточкасы ============ */
+const LET = "ABCDEF";
+const isC = (q, oi) => q.k === "m" ? q.a.includes(oi) : q.a === oi;
+const maxPts = q => q.k === "m" ? 2 : 1;
+function points(q, ch) {
+  if (q.k === "s") return ch.length === 1 && ch[0] === q.a ? 1 : 0;
+  let err = 0; for (const c of ch) if (!q.a.includes(c)) err++; for (const a of q.a) if (!ch.includes(a)) err++;
+  return err === 0 ? 2 : err === 1 ? 1 : 0;
+}
+const mkItem = q => ({ q, order: shuffle(q.o.map((_, i) => i)), chosen: [], checked: false });
+function qHTML(it, num) {
+  const q = it.q;
+  let h = `<div class="qmeta"><span class="tag">${esc(TMAP[q.t].short)}</span><span>${q.k === "m" ? "Бір немесе бірнеше дұрыс жауап · 2 балл" : q.ctx ? "Контекстік · 1 балл" : "Бір дұрыс жауап · 1 балл"}</span>${num ? `<span class="qnum">№ ${num}</span>` : ""}</div>`;
+  if (q.ctx) { const c = CTX[q.ctx]; h += `<div class="ctx"><div class="eyebrow">Контекст · ${esc(c.title)}</div>${c.html}</div>`; }
+  h += `<p class="qtext">${fmt(q.q)}</p>`;
+  if (q.code) h += `<pre class="code">${esc(q.code)}</pre>`;
+  h += `<div class="opts">`;
+  it.order.forEach((oi, pos) => {
+    let cls = "opt"; const ch = it.chosen.includes(oi);
+    if (it.checked) { const c = isC(q, oi); cls += c && ch ? " ok" : !c && ch ? " bad" : c ? (q.k === "m" ? " miss" : " ok") : ""; }
+    else if (ch) cls += " sel";
+    h += `<button class="${cls}" data-o="${oi}"${it.checked ? " disabled" : ""}><span class="L">${LET[pos]}</span><span class="ot">${fmt(q.o[oi])}</span></button>`;
+  });
+  return h + `</div>`;
+}
+const correctLetters = it => it.order.map((oi, pos) => isC(it.q, oi) ? LET[pos] : "").filter(Boolean).join(", ");
+function fbHTML(it) {
+  const p = points(it.q, it.chosen), full = p === maxPts(it.q);
+  const st = full ? "Дұрыс!" : p === 1 ? "Жартылай дұрыс · 1 балл" : "Қате";
+  return `<div class="fb ${full ? "good" : "bad"}"><span class="st">${st}</span>${full ? "" : ` Дұрыс жауап: <b>${correctLetters(it)}</b>`}<p>${fmt(it.q.e)}</p></div>`;
+}
+function bindOpts(root, it, onPick) { $$(".opt", root).forEach(b => b.addEventListener("click", () => { if (it.checked) return; onPick(+b.dataset.o); })); }
+function toggle(it, oi) { if (it.q.k === "s") it.chosen = [oi]; else it.chosen = it.chosen.includes(oi) ? it.chosen.filter(x => x !== oi) : [...it.chosen, oi]; }
+
+/* ============ басты бет ============ */
+const byteHTML = (acc, low) => `<div class="byte${low ? " low" : ""}">${Array.from({ length: 8 }, (_, i) => `<i class="${acc !== null && i < Math.round(acc * 8) ? "on" : ""}"></i>`).join("")}</div>`;
+let DAILY = null;
+function renderDaily() {
+  const pool = BANK.filter(q => q.k === "s"), day = Math.floor(Date.now() / 864e5);
+  if (!DAILY || DAILY.day !== day) DAILY = { day, it: mkItem(pool[(day * 7) % pool.length]) };
+  const it = DAILY.it, root = $("#daily");
+  root.innerHTML = `<div class="eyebrow" style="margin-bottom:6px">Күн сұрағы</div>` + qHTML(it) + (it.checked ? fbHTML(it) : "");
+  bindOpts(root, it, oi => { it.chosen = [oi]; it.checked = true; record(it.q, points(it.q, it.chosen) === 1); renderDaily(); renderStats(); renderTopics(); });
+}
+function renderStats() {
+  const tot = Object.values(ST.stats).reduce((s, x) => ({ a: s.a + x.a, c: s.c + x.c }), { a: 0, c: 0 });
+  const acc = tot.a ? Math.round(tot.c / tot.a * 100) + "%" : "—";
+  const pred = tot.a >= 15 ? Math.round(tot.c / tot.a * 50) + " / 50" : "—";
+  $("#stats").innerHTML = `<div class="stat"><b>${tot.a}</b><span>шешілген сұрақ</span></div><div class="stat"><b>${acc}</b><span>дұрыс жауап</span></div><div class="stat"><b>${pred}</b><span>болжамды балл${tot.a < 15 ? " (15 сұрақтан кейін)" : ""}</span></div><div class="stat"><b>${streak()}</b><span>күн қатарынан</span></div>`;
+}
+function renderTopics() {
+  $("#topics").innerHTML = TOPICS.map(T => {
+    const s = ST.stats[T.id], acc = s && s.a ? s.c / s.a : null;
+    return `<button class="tcard" data-theory="${T.id}"><span class="tn">${esc(T.name)}</span>${byteHTML(acc, acc !== null && acc < .5)}<span class="tm"><span>${s ? s.a + " сұрақ" : "басталмаған"}</span><span>${acc !== null ? Math.round(acc * 100) + "%" : ""}</span></span></button>`;
+  }).join("");
+}
+function renderHistory() {
+  const ex = ST.exams.slice(-10), root = $("#history");
+  const weak = TOPICS.map(T => ({ T, s: ST.stats[T.id] })).filter(x => x.s && x.s.a >= 3).sort((a, b) => a.s.c / a.s.a - b.s.c / b.s.a).slice(0, 3);
+  let h = `<h2>Сынақ нәтижелері</h2>`;
+  if (!ex.length) h += `<div class="empty"><p class="muted" style="margin:8px 0 0">Сынақ тест тапсырғаннан кейін балдарың осында сызба болып көрінеді.</p><a class="btn sm" href="#exam">Алғашқы сынақты бастау</a></div>`;
+  else {
+    const W = 320, H = 110, L = 26, R = 10, T = 10, B = 22, n = ex.length;
+    const x = i => n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1), y = v => T + (1 - v / 50) * (H - T - B);
+    const pts = ex.map((e, i) => `${x(i).toFixed(1)},${y(e.s).toFixed(1)}`).join(" ");
+    const last = ex[n - 1];
+    h += `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Соңғы ${n} сынақтың балдары">
+      ${[0, 25, 50].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--ink-2)" font-family="JetBrains Mono, monospace">${v}</text>`).join("")}
+      ${n > 1 ? `<polygon points="${x(0)},${y(0)} ${pts} ${x(n - 1)},${y(0)}" fill="var(--accent)" opacity=".12"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>` : ""}
+      ${ex.map((e, i) => `<circle cx="${x(i)}" cy="${y(e.s)}" r="${i === n - 1 ? 4.5 : 2.5}" fill="var(--accent)"/>`).join("")}
+      <text x="${Math.min(x(n - 1), W - R - 4)}" y="${y(last.s) - 9}" text-anchor="end" font-size="11" font-weight="600" fill="var(--ink)" font-family="JetBrains Mono, monospace">${last.s}</text>
+      ${ex.map((e, i) => `<text x="${x(i)}" y="${H - 6}" text-anchor="${n > 1 && i === 0 ? "start" : n > 1 && i === n - 1 ? "end" : "middle"}" font-size="9" fill="var(--ink-2)" font-family="JetBrains Mono, monospace">${new Date(e.d).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })}</text>`).join("")}
+    </svg><p class="muted" style="margin:4px 0 0;font-size:13px">Соңғы нәтиже: ${last.s} / 50 · ең жақсысы: ${Math.max(...ST.exams.map(e => e.s))} / 50</p>`;
+  }
+  h += `<h2 style="font-size:16px;margin-top:18px">Назар аудар</h2>`;
+  h += weak.length ? `<ul class="weak">${weak.map(w => `<li><span>${esc(w.T.name)} · ${Math.round(w.s.c / w.s.a * 100)}%</span><button class="btn sm" data-practice="${w.T.id}">Жаттығу</button></li>`).join("")}</ul>`
+    : `<p class="muted" style="margin:6px 0 0;font-size:14px">Тақырыптардан кемінде 3 сұрақтан шешкенде, әлсіз тұстарың осында шығады.</p>`;
+  root.innerHTML = h;
+}
+function renderHome() {
+  $("#strip").innerHTML = Array.from({ length: 40 }, (_, i) => `<i class="${i < 20 ? "s1" : i < 30 ? "s2" : "s3"}"></i>`).join("");
+  renderDaily(); renderStats(); renderTopics(); renderHistory();
+}
+
+/* ============ теория ============ */
+let curT = "info";
+function renderTheory() {
+  $("#th-list").innerHTML = TOPICS.map((T, i) => `<button data-th="${T.id}"${T.id === curT ? " aria-current=\"page\"" : ""}><span>${String(i + 1).padStart(2, "0")}</span>${esc(T.name)}</button>`).join("");
+  const T = TMAP[curT], i = TOPICS.indexOf(T), nb = BANK.filter(q => q.t === T.id).length;
+  $("#th-body").innerHTML = `<div class="eyebrow">Тақырып ${i + 1} / ${TOPICS.length}</div><h1 style="font-size:clamp(22px,3vw,30px);margin:6px 0 16px">${esc(T.name)}</h1><div class="prose">${T.th}</div>
+    <div class="row" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><button class="btn primary" data-practice="${T.id}">Осы тақырыпты жаттықтыру</button><span class="muted" style="font-size:13px">${nb} дайын сұрақ${GENS[T.id] ? " + шексіз генерацияланған есептер" : ""}</span>
+    ${i < TOPICS.length - 1 ? `<button class="btn ghost" data-th="${TOPICS[i + 1].id}" style="margin-left:auto">Келесі: ${esc(TOPICS[i + 1].short)} →</button>` : ""}</div>`;
+}
+
+/* ============ жаттығу ============ */
+let P = null, prTopic = "mix", prN = 10;
+function buildPractice(t, n) {
+  if (t === "ctx") { const c = pick(CONTEXTS); return CTXQ.filter(q => q.ctx === c.id); }
+  if (t === "mist") return shuffle(mistakeQs()).slice(0, n);
+  const bank = shuffle(t === "mix" ? BANK : BANK.filter(q => q.t === t));
+  const hasGen = t === "mix" || !!GENS[t];
+  const nGen = hasGen ? Math.round(n * .4) : 0;
+  const items = bank.slice(0, n - nGen);
+  const gk = Object.keys(GENS);
+  while (items.length < n && hasGen) items.push(gen(t === "mix" ? pick(gk) : t));
+  return shuffle(items);
+}
+function startPractice(t, n) {
+  prTopic = t; if (n) prN = n;
+  const qs = buildPractice(t, prN);
+  if (!qs.length) { P = null; renderPractice(); return; }
+  P = { t, items: qs.map(mkItem), i: 0 };
+  location.hash === "#practice" ? renderPractice() : (location.hash = "practice");
+}
+function renderPractice() {
+  const root = $("#v-practice");
+  if (!P) {
+    const chip = (id, label) => `<button class="chip" data-pt="${id}" aria-pressed="${prTopic === id}">${esc(label)}</button>`;
+    const mc = mistakeQs().length;
+    root.innerHTML = `<div><div class="eyebrow">Жаттығу</div><h1 style="font-size:clamp(24px,3.4vw,34px);margin-top:6px">Тақырыпты таңда да, бастай бер</h1></div>
+    <div class="panel" style="display:grid;gap:18px">
+      <div style="display:grid;gap:8px"><span class="muted" style="font-size:13px">Жинақ</span><div class="chips">${chip("mix", "Аралас: барлық тақырып")}${chip("ctx", "Контекстік тапсырма")}${mc ? chip("mist", "Қателерім (" + mc + ")") : ""}</div></div>
+      <div style="display:grid;gap:8px"><span class="muted" style="font-size:13px">Тақырып</span><div class="chips">${TOPICS.map(T => chip(T.id, T.short)).join("")}</div></div>
+      <div class="row"><label class="f" style="flex:0 0 auto">Сұрақ саны<select id="pr-n"><option${prN === 10 ? " selected" : ""}>10</option><option${prN === 20 ? " selected" : ""}>20</option><option${prN === 30 ? " selected" : ""}>30</option></select></label>
+      <button class="btn primary" id="pr-go" style="align-self:end">Жаттығуды бастау</button></div>
+      <p class="muted" style="margin:0;font-size:13.5px">Әр жауаптан кейін дұрыс нұсқа мен түсіндірме шығады. Қате жауаптар «Қателер» бөліміне түседі, кейін оларды қайта шешесің. Санау жүйелері, ақпарат, логика, кодтау, Python және кестелер бойынша есептер әр жолы жаңадан құрылады.</p>
+    </div>`;
+    $$(".chip", root).forEach(b => b.addEventListener("click", () => { prTopic = b.dataset.pt; renderPractice(); }));
+    $("#pr-n").addEventListener("change", e => prN = +e.target.value);
+    $("#pr-go").addEventListener("click", () => startPractice(prTopic, +$("#pr-n").value));
+    return;
+  }
+  const label = P.t === "mix" ? "Аралас" : P.t === "ctx" ? "Контекстік тапсырма" : P.t === "mist" ? "Қателермен жұмыс" : TMAP[P.t].name;
+  const done = P.items.filter(x => x.checked), pts = done.reduce((s, x) => s + points(x.q, x.chosen), 0), mx = done.reduce((s, x) => s + maxPts(x.q), 0);
+  if (P.i >= P.items.length) {
+    const all = P.items.reduce((s, x) => s + maxPts(x.q), 0);
+    root.innerHTML = `<div class="panel" style="display:grid;gap:14px"><div class="eyebrow">${esc(label)} · аяқталды</div><div class="score">${pts}<small> / ${all} балл</small></div>
+      <div class="row"><button class="btn primary" id="pr-again">Тағы бір жинақ</button><button class="btn" id="pr-new">Басқа тақырып</button></div>
+      <ul class="sumlist">${P.items.map((x, i) => { const p = points(x.q, x.chosen), f = p === maxPts(x.q); return `<li><span class="mk ${f ? "y" : p ? "h" : "n"}">${f ? "✓" : p ? "½" : "✗"}</span><span>${i + 1}. ${fmt(x.q.q)}</span></li>`; }).join("")}</ul></div>`;
+    $("#pr-again").addEventListener("click", () => startPractice(P.t));
+    $("#pr-new").addEventListener("click", () => { P = null; renderPractice(); });
+    return;
+  }
+  const it = P.items[P.i];
+  root.innerHTML = `<div class="row" style="justify-content:space-between"><div><div class="eyebrow">${esc(label)}</div><b style="font-size:15px">Сұрақ ${P.i + 1} / ${P.items.length}</b>${mx ? ` <span class="muted">· ${pts} / ${mx} балл</span>` : ""}</div><button class="btn sm ghost" id="pr-stop">Тоқтату</button></div>
+    <div class="pbar"><i style="width:${P.i / P.items.length * 100}%"></i></div>
+    <div class="qcard" id="pr-card">${qHTML(it)}${it.checked ? fbHTML(it) : ""}<div class="qact"><span class="muted" style="font-size:13px">${it.q.k === "m" && !it.checked ? "Барлық дұрыс нұсқаны белгіле. Бір қате — 1 балл." : ""}</span>${it.checked ? `<button class="btn primary" id="pr-next">${P.i + 1 < P.items.length ? "Келесі сұрақ" : "Нәтижені көру"}</button>` : it.q.k === "m" ? `<button class="btn primary" id="pr-check"${it.chosen.length ? "" : " disabled"}>Тексеру</button>` : ""}</div></div>`;
+  const check = () => { it.checked = true; record(it.q, points(it.q, it.chosen) === maxPts(it.q)); renderPractice(); };
+  bindOpts($("#pr-card"), it, oi => { toggle(it, oi); if (it.q.k === "s") check(); else renderPractice(); });
+  $("#pr-check")?.addEventListener("click", check);
+  $("#pr-next")?.addEventListener("click", () => { P.i++; renderPractice(); window.scrollTo(0, 0); });
+  $("#pr-stop").addEventListener("click", () => { P.i = P.items.length; P.items = P.items.filter(x => x.checked); if (!P.items.length) P = null; renderPractice(); });
+}
+
+/* ============ сынақ тест ============ */
+const EXAM_MIN = 80;
+let E = null, TICK = null;
+function buildExam() {
+  const bankS = BANK.filter(q => q.k === "s"), singles = [];
+  TOPICS.forEach(T => { const c = shuffle(bankS.filter(q => q.t === T.id))[0]; if (c) singles.push(c); });
+  const gk = Object.keys(GENS);
+  for (let i = 0; i < 4; i++) singles.push(gen(pick(gk)));
+  const rest = shuffle(bankS.filter(q => !singles.includes(q)));
+  while (singles.length < 20) singles.push(rest.pop());
+  const cq = shuffle(CONTEXTS).slice(0, 2).flatMap(c => CTXQ.filter(q => q.ctx === c.id));
+  const multi = shuffle(BANK.filter(q => q.k === "m")).slice(0, 10);
+  return [...shuffle(singles), ...cq, ...multi].map(mkItem);
+}
+function startExam() {
+  E = { items: buildExam(), i: 0, end: Date.now() + EXAM_MIN * 60000, done: false, confirm: false };
+  clearInterval(TICK); TICK = setInterval(tick, 1000);
+  renderExam(); window.scrollTo(0, 0);
+}
+function tick() {
+  if (!E || E.done) { clearInterval(TICK); return; }
+  const left = E.end - Date.now();
+  if (left <= 0) { finishExam(); return; }
+  const el = $("#ex-timer"); if (el) { const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60; el.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); el.classList.toggle("low", left < 5 * 60000); }
+}
+function finishExam() {
+  clearInterval(TICK);
+  E.done = true; E.confirm = false;
+  E.items.forEach(it => { it.checked = true; record(it.q, points(it.q, it.chosen) === maxPts(it.q)); });
+  const sec = [[0, 20], [20, 30], [30, 40]].map(([a, b]) => E.items.slice(a, b).reduce((s, x) => s + points(x.q, x.chosen), 0));
+  E.score = sec[0] + sec[1] + sec[2]; E.sec = sec; E.took = Math.min(EXAM_MIN * 60000, Date.now() - (E.end - EXAM_MIN * 60000));
+  ST.exams.push({ d: Date.now(), s: E.score, p: sec }); if (ST.exams.length > 50) ST.exams.shift(); save(); scheduleSync();
+  E.i = 0; renderExam(); window.scrollTo(0, 0);
+}
+const secName = i => i < 20 ? "1–20 · бір дұрыс жауап" : i < 30 ? "21–30 · контекстік тапсырмалар" : "31–40 · бірнеше дұрыс жауап";
+function paletteHTML(res) {
+  return [[0, 20, "1–20"], [20, 30, "21–30"], [30, 40, "31–40"]].map(([a, b, l]) => `<div class="palg"><span class="eyebrow">${l}</span><div class="pal">${E.items.slice(a, b).map((it, k) => {
+    const i = a + k; let c = "";
+    if (res) { const p = points(it.q, it.chosen); c = p === maxPts(it.q) ? "r-ok" : p ? "r-half" : "r-bad"; } else if (it.chosen.length) c = "ans";
+    return `<button class="${c}${!res && i === E.i ? " cur" : ""}" data-jump="${i}" aria-label="Тапсырма ${i + 1}">${i + 1}</button>`; }).join("")}</div></div>`).join("");
+}
+function renderExam() {
+  const root = $("#v-exam");
+  if (!E) {
+    root.innerHTML = `<div><div class="eyebrow">Сынақ тест</div><h1 style="font-size:clamp(24px,3.4vw,34px);margin-top:6px">ҰБТ форматындағы 40 тапсырма</h1></div>
+    <div class="two"><div class="panel" style="display:grid;gap:14px"><ol class="rules">
+      <li><b>1–20</b>: бір дұрыс жауабы бар тапсырмалар, әрқайсысы 1 балл.</li>
+      <li><b>21–30</b>: екі контекст (бағдарлама, кесте немесе мәтін) бойынша 5 сұрақтан, әрқайсысы 1 балл.</li>
+      <li><b>31–40</b>: бір немесе бірнеше дұрыс жауап, 2 балл. Бір қате (артық не жетпей қалған нұсқа) — 1 балл, екі және одан көп қате — 0.</li>
+      <li>Уақыт — ${EXAM_MIN} минут, бұл ҰБТ-ның 240 минутындағы 40 тапсырмаға келетін үлес. Уақыт біткенде тест өздігінен аяқталады.</li>
+      <li>Тест кезінде дұрыс жауап көрсетілмейді. Түсіндірмелер соңында шығады.</li></ol>
+      <div class="row"><button class="btn primary" id="ex-start">Сынақты бастау</button><span class="muted" style="font-size:13px">Ең көбі 50 балл</span></div></div>
+      <div class="panel"><h2 style="font-size:16px">Алдыңғы сынақтар</h2>${ST.exams.length ? `<ul class="sumlist">${ST.exams.slice(-6).reverse().map(e => `<li><span class="mk h">${e.s}</span><span>${new Date(e.d).toLocaleDateString("ru-RU")} · бөлімдер: ${e.p.join(" + ")}</span></li>`).join("")}</ul>` : `<p class="muted" style="margin:8px 0 0">Әлі сынақ тапсырылған жоқ.</p>`}</div></div>`;
+    $("#ex-start").addEventListener("click", startExam);
+    return;
+  }
+  if (E.done) {
+    const byT = {}; E.items.forEach(it => { const b = byT[it.q.t] || (byT[it.q.t] = { p: 0, m: 0 }); b.p += points(it.q, it.chosen); b.m += maxPts(it.q); });
+    const took = Math.round(E.took / 60000);
+    root.innerHTML = `<div class="panel" style="display:grid;gap:18px"><div class="eyebrow">Сынақ нәтижесі · ${took} мин</div><div class="score">${E.score}<small> / 50 балл</small></div>
+      <div class="secs"><div><b>${E.sec[0]} / 20</b><span>1–20 · бір дұрыс жауап</span></div><div><b>${E.sec[1]} / 10</b><span>21–30 · контекстік</span></div><div><b>${E.sec[2]} / 20</b><span>31–40 · бірнеше дұрыс жауап</span></div></div>
+      <div class="row"><button class="btn primary" id="ex-new">Жаңа сынақ</button><a class="btn" href="#mistakes">Қателерді қайта шешу</a></div></div>
+      <div class="two"><div class="panel"><h2 style="font-size:16px;margin-bottom:12px">Тақырыптар бойынша</h2><div class="tw"><table class="tbl" style="width:100%">${TOPICS.filter(T => byT[T.id]).map(T => { const b = byT[T.id]; return `<tr><td style="white-space:normal">${esc(T.short)}</td><td style="width:110px">${byteHTML(b.p / b.m, b.p / b.m < .5)}</td><td class="mono">${b.p}/${b.m}</td></tr>`; }).join("")}</table></div></div>
+      <div class="panel"><h2 style="font-size:16px;margin-bottom:12px">Жауаптар картасы</h2>${paletteHTML(true)}<p class="muted" style="font-size:13px;margin:0">Жасыл — толық балл, ақшыл — 1 балл, қызыл — 0. Нөмірді басып, түсіндірмені аш.</p></div></div>
+      <div class="panel"><h2 style="font-size:16px;margin-bottom:12px">Талдау</h2><div class="rvlist">${E.items.map((it, i) => { const p = points(it.q, it.chosen), f = p === maxPts(it.q);
+        return `<details class="rv" id="rv-${i}"><summary><span class="mk ${f ? "y" : p ? "h" : "n"}">${f ? "✓" : p ? "½" : "✗"}</span><span class="mono" style="font-family:var(--f-mono);font-size:12px;flex:none">${String(i + 1).padStart(2, "0")}</span><span class="sq">${fmt(it.q.q)}</span><span class="muted" style="font-size:12px;flex:none">${p}/${maxPts(it.q)}</span></summary><div class="qcard">${qHTML(it)}${fbHTML(it)}${it.chosen.length ? "" : `<p class="muted" style="margin:10px 0 0">Бұл тапсырмаға жауап берілмеді.</p>`}</div></details>`; }).join("")}</div></div>`;
+    $("#ex-new").addEventListener("click", () => { E = null; renderExam(); });
+    $$("[data-jump]", root).forEach(b => b.addEventListener("click", () => { const d = $("#rv-" + b.dataset.jump); d.open = true; d.scrollIntoView({ block: "start" }); }));
+    return;
+  }
+  const it = E.items[E.i], answered = E.items.filter(x => x.chosen.length).length;
+  root.innerHTML = `<div class="panel exam-bar"><div><div class="eyebrow">${secName(E.i)}</div><b>Тапсырма ${E.i + 1} / 40</b> <span class="muted">· жауап берілді: ${answered}</span></div>
+    <div class="row"><span class="timer" id="ex-timer">--:--</span><button class="btn" id="ex-fin">Аяқтау</button></div></div>
+    <div class="exam-grid"><div style="display:grid;gap:14px;min-width:0"><div class="qcard" id="ex-card">${qHTML(it, E.i + 1)}</div>
+      <div class="row" style="justify-content:space-between"><button class="btn" id="ex-prev"${E.i ? "" : " disabled"}>← Алдыңғы</button>${it.chosen.length ? `<button class="btn ghost sm" id="ex-clear">Жауапты өшіру</button>` : ""}<button class="btn primary" id="ex-next"${E.i < 39 ? "" : " disabled"}>Келесі →</button></div></div>
+    <aside class="panel">${paletteHTML(false)}${E.confirm ? `<div class="confirm"><b>Тестті аяқтайсың ба?</b><span class="muted" style="font-size:13.5px">${40 - answered ? `Жауап берілмеген тапсырмалар: ${40 - answered}.` : "Барлық тапсырмаға жауап бердің."} Аяқтағаннан кейін жауаптарды өзгерту мүмкін емес.</span><div class="row"><button class="btn primary sm" id="ex-yes">Иә, аяқтау</button><button class="btn sm" id="ex-no">Жалғастыру</button></div></div>` : `<p class="muted" style="font-size:13px;margin:0">Қараңғы ұяшық — жауап берілген тапсырма.</p>`}</aside></div>`;
+  tick();
+  bindOpts($("#ex-card"), it, oi => { toggle(it, oi); renderExam(); });
+  $("#ex-prev").addEventListener("click", () => { E.i--; renderExam(); });
+  $("#ex-next").addEventListener("click", () => { E.i++; renderExam(); });
+  $("#ex-clear")?.addEventListener("click", () => { it.chosen = []; renderExam(); });
+  $("#ex-fin").addEventListener("click", () => { E.confirm = true; renderExam(); });
+  $("#ex-yes")?.addEventListener("click", finishExam);
+  $("#ex-no")?.addEventListener("click", () => { E.confirm = false; renderExam(); });
+  $$("[data-jump]", root).forEach(b => b.addEventListener("click", () => { E.i = +b.dataset.jump; renderExam(); }));
+}
+
+/* ============ қателер ============ */
+let clearAsk = false;
+function renderMistakes() {
+  const qs = mistakeQs(), root = $("#v-mistakes");
+  let h = `<div><div class="eyebrow">Қателер</div><h1 style="font-size:clamp(24px,3.4vw,34px);margin-top:6px">Қате жауап берген сұрақтар</h1></div>`;
+  if (!qs.length) { h += `<div class="panel empty"><p style="margin:0">Тізім бос. Жаттығуда немесе сынақта қате жіберсең, сұрақ осында сақталады. Оны дұрыс шешкенде тізімнен шығады.</p><a class="btn primary" href="#practice">Жаттығуға өту</a></div>`; root.innerHTML = h; return; }
+  h += `<div class="panel row" style="justify-content:space-between"><span>${qs.length} сұрақ қайта шешуді күтіп тұр</span><div class="row"><button class="btn primary" id="mi-go">Қателерді қайта шешу</button>${clearAsk ? `<span class="muted" style="font-size:13px">Тізімді тазалайсың ба?</span><button class="btn sm" id="mi-yes">Иә, тазалау</button><button class="btn sm ghost" id="mi-no">Жоқ</button>` : `<button class="btn ghost" id="mi-clear">Тізімді тазалау</button>`}</div></div>`;
+  h += `<div class="rvlist">${qs.map((q, i) => { const it = mkItem(q); it.order = q.o.map((_, k) => k); it.checked = true; it.chosen = [];
+    return `<details class="rv"><summary><span class="tag" style="flex:none">${esc(TMAP[q.t].short)}</span><span class="sq">${fmt(q.q)}</span></summary><div class="qcard">${qHTML(it)}<div class="fb"><p style="margin:0">${fmt(q.e)}</p></div></div></details>`; }).join("")}</div>`;
+  root.innerHTML = h;
+  $("#mi-go").addEventListener("click", () => startPractice("mist", 20));
+  $("#mi-clear")?.addEventListener("click", () => { clearAsk = true; renderMistakes(); });
+  $("#mi-no")?.addEventListener("click", () => { clearAsk = false; renderMistakes(); });
+  $("#mi-yes")?.addEventListener("click", () => { ST.mistakes = []; save(); clearAsk = false; updateBadge(); renderMistakes(); });
+}
+
+/* ============ құралдар ============ */
+function renderConv() {
+  const raw = $("#cv-in").value.trim().toUpperCase().replace(/\s/g, ""), b = +$("#cv-base").value, out = $("#cv-out");
+  const digits = "0123456789ABCDEF".slice(0, b);
+  if (!raw) { out.innerHTML = `<p class="muted" style="margin:0">Сан енгіз.</p>`; return; }
+  if (![...raw].every(c => digits.includes(c))) { out.innerHTML = `<p class="err">Негізі ${b} жүйеде тек ${digits[0]}–${digits[b - 1]} цифрлары қолданылады.</p>`; return; }
+  const v = parseInt(raw, b);
+  if (v > 2 ** 40) { out.innerHTML = `<p class="err">Сан тым үлкен. 2⁴⁰-тан кіші сан енгіз.</p>`; return; }
+  let h = `<div class="conv">${[[2, "Екілік"], [8, "Сегіздік"], [10, "Ондық"], [16, "Оналтылық"]].map(([q, n]) => `<div><span>${n}</span><b>${v.toString(q).toUpperCase()}${sub(q)}</b></div>`).join("")}</div>`;
+  if (b !== 10 && raw.length <= 16) h += `<div class="steps">${raw}${sub(b)} = ${[...raw].map((c, i) => `${parseInt(c, b)}·${b}${sup(raw.length - 1 - i)}`).join(" + ")}\n     = ${v}</div>`;
+  if (v > 0 && v <= 65535) { const st = []; let n = v; while (n > 0) { st.push(`${String(n).padStart(5)} : 2 = ${String(Math.floor(n / 2)).padEnd(5)} қалдық ${n % 2}`); n = Math.floor(n / 2); }
+    h += `<div class="steps">${st.join("\n")}\nҚалдықтарды төменнен жоғары оқимыз: ${v.toString(2)}₂</div>`; }
+  out.innerHTML = h;
+}
+function renderTT() {
+  const out = $("#tt-out");
+  try {
+    const ex = $("#tt-in").value, { vars, rows } = truthRows(ex);
+    if (vars.length > 5) throw new Error("Ең көбі 5 айнымалы");
+    const c = rows.filter(r => r.v).length;
+    out.innerHTML = `<div class="tw"><table class="tbl tt"><tr>${vars.map(v => `<th class="mono">${v}</th>`).join("")}<th class="mono res">F</th></tr>${rows.map(r => `<tr>${vars.map(v => `<td class="mono">${r.env[v]}</td>`).join("")}<td class="mono res${r.v ? " one" : ""}">${r.v}</td></tr>`).join("")}</table></div>
+      <p class="muted" style="margin:8px 0 0;font-size:13.5px">${vars.length} айнымалы → ${rows.length} жол. Өрнек ${c} жолда ақиқат, ${rows.length - c} жолда жалған.</p>`;
+  } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}. Мысал: (A ∨ B) ∧ ¬C</p>`; }
+}
+const UNITS = [["бит", 1], ["байт", 8], ["Кбайт", 8 * 1024], ["Мбайт", 8 * 1024 ** 2], ["Гбайт", 8 * 1024 ** 3], ["Тбайт", 8 * 1024 ** 4]];
+function renderInfo() {
+  const v = parseFloat($("#ic-val").value), u = UNITS.find(x => x[0] === $("#ic-unit").value), out = $("#ic-out");
+  if (!(v >= 0)) { out.innerHTML = `<p class="err">Оң сан енгіз.</p>`; } else {
+    const bits = v * u[1], lg = Math.log2(bits);
+    out.innerHTML = UNITS.map(([n, m]) => { const x = bits / m; return `<div><span>${n}</span><b>${x && x < 1e-6 ? "≈ 0" : fmtN(x)}</b></div>`; }).join("") + (bits >= 1 && Number.isInteger(lg) ? `<div><span>2-нің дәрежесі</span><b>2${sup(lg)} бит</b></div>` : "");
+  }
+  const N = parseInt($("#hc-n").value), ho = $("#hc-out");
+  if (!(N >= 1)) { ho.innerHTML = `<p class="err">1-ден үлкен бүтін сан енгіз.</p>`; return; }
+  const i = Math.ceil(Math.log2(N));
+  ho.innerHTML = `<div class="formula">i = ${i} бит<small>${N === 1 ? "Бір ғана нұсқа ақпарат бермейді." : Number.isInteger(Math.log2(N)) ? `${fmtN(N)} = 2${sup(i)}, демек бір символға дәл ${i} бит.` : `2${sup(i - 1)} = ${fmtN(2 ** (i - 1))} < ${fmtN(N)} ≤ 2${sup(i)} = ${fmtN(2 ** i)}, сондықтан ${i} бит қажет.`}</small></div>`;
+}
+function initTools() {
+  ["input", "change"].forEach(ev => { $("#cv-in").addEventListener(ev, renderConv); $("#cv-base").addEventListener(ev, renderConv); $("#tt-in").addEventListener(ev, renderTT); $("#ic-val").addEventListener(ev, renderInfo); $("#ic-unit").addEventListener(ev, renderInfo); $("#hc-n").addEventListener(ev, renderInfo); });
+  $$("#tt-sym button").forEach(b => b.addEventListener("click", () => {
+    const inp = $("#tt-in"), s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? s, sym = b.dataset.s, ins = "()".includes(sym) || sym === "¬" ? sym : " " + sym + " ";
+    inp.value = inp.value.slice(0, s) + ins + inp.value.slice(e); inp.focus(); inp.setSelectionRange(s + ins.length, s + ins.length); renderTT();
+  }));
+  renderConv(); renderTT(); renderInfo();
+}
+
+/* ============ сынып тақтасы (клиент-сервер) ============ */
+let curView = "home";
+const AKEY = "ubt-auth-v1", TKEY = "ubt-teach-v1";
+let AUTH = null, TTOK = "";
+try { const a = JSON.parse(localStorage.getItem(AKEY) || "null"); if (a && a.token) AUTH = a; } catch (e) { }
+try { TTOK = sessionStorage.getItem(TKEY) || ""; } catch (e) { }
+let NET = "wait", ROWS = [], TROWS = [], lastSent = "", syncAt = 0, syncT = null, syncP = null;
+let clBuilt = false, clFilter = "all", delAsk = null, busy = false;
+const num = (x, mx = 1e6) => { x = Math.round(+x); return Number.isFinite(x) ? Math.min(Math.max(x, 0), mx) : 0; };
+function clean(d) {
+  d = d && typeof d === "object" ? d : {};
+  const topics = {};
+  if (d.topics && typeof d.topics === "object") TOPICS.forEach(T => { const v = d.topics[T.id]; if (Array.isArray(v)) { const a = num(v[0]); topics[T.id] = [a, Math.min(num(v[1]), a)]; } });
+  const solved = num(d.solved);
+  return { id: num(d.id, 1e12), name: String(d.name || "").trim().slice(0, 40), cls: String(d.cls || "").trim().slice(0, 12), solved, correct: Math.min(num(d.correct), solved), exams: num(d.exams, 1000),
+    best: d.best == null ? null : num(d.best, 50), last: d.last == null ? null : num(d.last, 50), topics, at: num(d.at, 1e14) };
+}
+function myDoc() {
+  const topics = {}; let a = 0, c = 0;
+  for (const [k, v] of Object.entries(ST.stats)) { topics[k] = [v.a, v.c]; a += v.a; c += v.c; }
+  const ex = ST.exams;
+  return { solved: a, correct: c, exams: ex.length, best: ex.length ? Math.max(...ex.map(e => e.s)) : null, last: ex.length ? ex[ex.length - 1].s : null, hist: ex.slice(-10).map(e => e.s), topics };
+}
+const myState = () => ({ stats: ST.stats, mistakes: ST.mistakes, exams: ST.exams, days: ST.days, solved: ST.solved });
+function setAuth(a) { AUTH = a; try { a ? localStorage.setItem(AKEY, JSON.stringify(a)) : localStorage.removeItem(AKEY); } catch (e) { } }
+function setTeach(t) { TTOK = t; try { t ? sessionStorage.setItem(TKEY, t) : sessionStorage.removeItem(TKEY); } catch (e) { } }
+function resetST() { ST = { stats: {}, mistakes: [], exams: [], days: [], solved: 0, prof: { name: "", cls: "" }, imported: {} }; save(); updateBadge(); }
+
+async function api(path, body, tok) {
+  const o = { headers: {}, cache: "no-store" };
+  if (tok) o.headers.Authorization = "Bearer " + tok;
+  if (body !== undefined) { o.method = "POST"; o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch(path, o); } catch (e) { NET = "off"; throw { net: true, msg: "Серверге қосылу мүмкін болмады. Желіні тексер." }; }
+  NET = "ok";
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (!r.ok) throw { status: r.status, msg: j.error || "Сервер қатесі (" + r.status + ")." };
+  return j;
+}
+
+/* --- нәтижені серверге жіберу --- */
+function scheduleSync(ms = 2500) { clearTimeout(syncT); syncT = setTimeout(sync, ms); }
+async function sync() {
+  if (syncP) await syncP;                       // алдыңғы жіберу аяқталсын
+  if (!AUTH) return false;
+  const summary = myDoc(), key = JSON.stringify(summary);
+  if (key === lastSent) return true;
+  if (syncP) return syncP;
+  syncP = (async () => {
+    try { const r = await api("/api/sync", { summary, state: myState() }, AUTH.token); lastSent = key; syncAt = r.at || Date.now(); return true; }
+    catch (e) { if (e.status === 401) sessionEnded(); else scheduleSync(6000 + Math.random() * 6000); return false; }
+  })();
+  const ok = await syncP; syncP = null;
+  if (curView === "class") updateClass();
+  return ok;
+}
+function sessionEnded() {
+  setAuth(null); lastSent = ""; syncAt = 0;
+  if (curView === "class") renderClass(true, "Кіру мерзімі аяқталды немесе мұғалім PIN-ді ауыстырды. Қайта кір.");
+}
+
+/* --- кіру / шығу --- */
+async function doLogin(name, cls, pin) {
+  const r = await api("/api/login", { name, cls, pin });
+  if (ST.owner != null && ST.owner !== r.id) resetST();          // бұл құрылғыда басқа оқушының прогресі болса
+  const s = r.state && typeof r.state === "object" ? r.state : null;
+  const sSolved = s ? num(s.solved) : 0, sEx = s && Array.isArray(s.exams) ? s.exams.length : 0;
+  if (s && (sSolved > (ST.solved || 0) || (sSolved === (ST.solved || 0) && sEx > ST.exams.length))) {
+    ST.stats = s.stats && typeof s.stats === "object" ? s.stats : {};
+    ST.mistakes = Array.isArray(s.mistakes) ? s.mistakes : [];
+    ST.exams = Array.isArray(s.exams) ? s.exams : [];
+    ST.days = Array.isArray(s.days) ? s.days : [];
+    ST.solved = sSolved;
+  }
+  ST.owner = r.id; ST.prof = { name: r.name, cls: r.cls };
+  save(); updateBadge();
+  setAuth({ token: r.token, id: r.id, name: r.name, cls: r.cls });
+  lastSent = ""; syncAt = 0;
+  sync();
+  return r;
+}
+async function doLogout() {
+  if (!AUTH) return "";
+  clearTimeout(syncT);
+  const ok = await sync();
+  if (!ok) return "Соңғы нәтижелер серверге әлі жіберілмеді. Желі қосылғанда қайта шығып көр, әйтпесе олар жоғалады.";
+  try { await api("/api/logout", {}, AUTH.token); } catch (e) { }
+  setAuth(null); resetST(); lastSent = ""; syncAt = 0; ROWS = [];
+  return "";
+}
+
+/* --- рейтинг --- */
+async function loadBoard() {
+  const tok = TTOK || (AUTH && AUTH.token);
+  if (!tok) { if (curView === "class") updateClass(); return; }
+  try {
+    if (TTOK) TROWS = ((await api("/api/teacher/rows", undefined, TTOK)).rows || []).map(clean);
+    else ROWS = ((await api("/api/board", undefined, tok)).rows || []).map(clean);
+  } catch (e) {
+    if (e.status === 401) {
+      if (TTOK) { setTeach(""); TROWS = []; if (curView === "class") renderClass(true); return; }
+      sessionEnded(); return;
+    }
+  }
+  if (curView === "class") updateClass();
+}
+function allRows() {
+  const rows = (TTOK ? TROWS : ROWS).map(r => ({ ...r, src: AUTH && r.id === AUTH.id ? "me" : "online" }));
+  if (AUTH) {
+    const mine = { ...clean({ ...myDoc(), id: AUTH.id, name: AUTH.name, cls: AUTH.cls, at: Date.now() }), src: "me" };
+    const i = rows.findIndex(r => r.id === AUTH.id);
+    if (i >= 0) rows[i] = mine; else if (mine.solved || mine.exams) rows.push(mine);
+  }
+  return rows.filter(r => r.name);
+}
+function statusInfo() {
+  if (!AUTH) return ["", ""];
+  if (NET === "off") return ["", "Серверге қосылу мүмкін болмады. Нәтижелер осы құрылғыда сақталып тұр, байланыс қалпына келгенде өздігінен жіберіледі."];
+  if (syncAt) return ["good", "Нәтижең серверге жіберілді · " + new Date(syncAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + ". Әр жаңа жауаптан кейін өздігінен жаңарады."];
+  return ["", "Серверге жіберіліп жатыр…"];
+}
+const accOf = r => r.solved ? r.correct / r.solved : null;
+function boardHTML(rows) {
+  if (!AUTH && !TTOK) return `<p class="muted" style="margin:0">Рейтингті көру үшін жоғарыда кір.</p>`;
+  if (!rows.length) return `<p class="muted" style="margin:0">Әзірге рейтингте ешкім жоқ. Бірнеше сұрақ шеш, сонда тізімде бірінші боласың.</p>`;
+  rows = rows.slice().sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || b.solved - a.solved || (accOf(b) ?? 0) - (accOf(a) ?? 0));
+  const T = !!TTOK;
+  const del = r => `<button class="xbtn${delAsk === r.id ? " ask" : ""}" data-del="${r.id}" title="Оқушыны және оның нәтижелерін жою">${delAsk === r.id ? "жою?" : "×"}</button>`;
+  return `<div class="tw"><table class="tbl lb"><tr><th class="num">#</th><th>Аты-жөні</th><th>Сынып</th><th class="num">Ең жақсы сынақ</th><th class="num">Соңғы</th><th class="num">Сынақ саны</th><th class="num">Шешілген</th><th class="num">Дәлдік</th>${T ? "<th></th>" : ""}</tr>${rows.map((r, i) => {
+    const a = accOf(r);
+    return `<tr class="${r.src === "me" ? "me" : ""}"><td class="num">${i + 1}</td><td>${esc(r.name)}${r.src === "me" ? `<span class="src">сен</span>` : ""}</td><td>${esc(r.cls || "—")}</td><td class="num">${r.best ?? "—"}</td><td class="num">${r.last ?? "—"}</td><td class="num">${r.exams}</td><td class="num">${r.solved}</td><td class="num">${a === null ? "—" : Math.round(a * 100) + "%"}</td>${T ? `<td>${del(r)}</td>` : ""}</tr>`; }).join("")}</table></div>`;
+}
+function heatHTML(rows) {
+  if (!rows.length) return `<p class="muted" style="margin:0">Оқушылар қосылғанда, әр тақырып бойынша дұрыс жауап үлесі осында көрінеді.</p>`;
+  const hc = v => v === null ? "" : v >= .75 ? "h-ok" : v < .5 ? "h-bad" : "h-mid";
+  const cell = (a, c) => { const v = a ? c / a : null; return `<td class="h ${hc(v)}">${v === null ? "—" : Math.round(v * 100)}</td>`; };
+  const sum = {}; TOPICS.forEach(T => sum[T.id] = [0, 0]);
+  rows = rows.slice().sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
+  const body = rows.map(r => `<tr><td>${esc(r.name)} <span class="muted">${esc(r.cls)}</span></td>${TOPICS.map(T => { const t = r.topics[T.id] || [0, 0]; sum[T.id][0] += t[0]; sum[T.id][1] += t[1]; return cell(t[0], t[1]); }).join("")}</tr>`).join("");
+  const weak = TOPICS.map(T => ({ T, a: sum[T.id][0], v: sum[T.id][0] ? sum[T.id][1] / sum[T.id][0] : 1 })).filter(x => x.a >= 5).sort((x, y) => x.v - y.v).slice(0, 3).filter(x => x.v < .75);
+  return `<div class="tw"><table class="tbl heat"><tr><th>Оқушы</th>${TOPICS.map(T => `<th class="h" title="${esc(T.name)}">${esc(T.short)}</th>`).join("")}</tr>${body}<tr class="tot"><td>Сынып бойынша</td>${TOPICS.map(T => cell(sum[T.id][0], sum[T.id][1])).join("")}</tr></table></div>
+    <p style="margin:0">${weak.length ? "Сынып ең көп қиналатын тақырыптар: " + weak.map(x => `<b>${esc(x.T.name)}</b> (${Math.round(x.v * 100)}%)`).join(", ") + "." : `<span class="muted">Сандар — дұрыс жауаптар пайызы. Жасыл — 75%-дан жоғары, қызыл — 50%-дан төмен.</span>`}</p>`;
+}
+
+/* --- бет --- */
+function profHTML() {
+  if (!AUTH) return `<h2>Кіру</h2>
+    <p class="muted" style="margin:0;font-size:13.5px">Алғаш кірсең, осы деректермен тіркелесің. PIN-ді (4–6 сан) өзің ойлап тап және есіңде сақта: келесі жолы осы аты-жөн, сынып және PIN арқылы кез келген компьютерден кіресің.</p>
+    <form id="lg-form" style="display:grid;gap:12px"><div class="row"><label class="f" style="flex:2 1 180px">Аты-жөні<input id="lg-name" maxlength="40" placeholder="Мысалы, Айгерім Сейітова" autocomplete="name" required></label><label class="f" style="flex:1 1 80px">Сынып<input id="lg-cls" maxlength="12" placeholder="11А" required></label><label class="f" style="flex:1 1 90px">PIN<input id="lg-pin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="••••" autocomplete="current-password" required></label></div>
+    <div class="row"><button class="btn primary sm" type="submit" id="lg-go">Кіру</button></div></form>`;
+  return `<h2>Менің профилім</h2><div class="row" style="justify-content:space-between"><div><b>${esc(AUTH.name)}</b> <span class="muted">· ${esc(AUTH.cls)}</span></div><button class="btn sm" id="lg-out">Шығу</button></div>`;
+}
+function teachHTML() {
+  if (!TTOK) return `<details id="t-det"><summary style="cursor:pointer;font-weight:600">Мұғалімге: кіру</summary><form id="t-form" style="display:grid;gap:10px;margin-top:10px"><div class="row"><label class="f" style="flex:1 1 200px">Мұғалім құпия сөзі<input id="t-pw" type="password" autocomplete="current-password" required></label></div><div class="row"><button class="btn primary sm" type="submit">Кіру</button><span id="t-msg" class="muted" style="font-size:13px"></span></div><p class="muted" style="margin:0;font-size:13px">Құпия сөз сервер іске қосылғанда терезеде жазылады.</p></form></details>`;
+  return `<div class="row" style="justify-content:space-between"><div><div class="eyebrow">Мұғалімге</div><h2 style="margin-top:4px">Тақырыптар бойынша сынып картасы</h2></div><div class="row"><button class="btn sm" id="t-csv">Excel-ге (CSV) жүктеу</button><button class="btn sm" id="t-out">Мұғалім ретінде шығу</button></div></div>
+    <div id="cl-heat" style="display:grid;gap:10px"></div>
+    <details><summary style="cursor:pointer;font-weight:600">Оқушының PIN-ін ауыстыру</summary><form id="t-pinf" style="display:grid;gap:10px;margin-top:10px"><p class="muted" style="margin:0;font-size:13.5px">Оқушы PIN-ін ұмытса, жаңасын беріңіз. Оның нәтижелері сақталады, ал барлық құрылғыдағы ескі кіруі жабылады.</p><div class="row"><label class="f" style="flex:2 1 200px">Оқушы<select id="t-who"></select></label><label class="f" style="flex:1 1 90px">Жаңа PIN<input id="t-newpin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required></label></div><div class="row"><button class="btn primary sm" type="submit">Сақтау</button><span id="t-pinmsg" class="muted" style="font-size:13px"></span></div></form></details>`;
+}
+function renderClass(force, note) {
+  const root = $("#v-class");
+  if (!clBuilt || force) {
+    root.innerHTML = `<div><div class="eyebrow">Сынып</div><h1 style="font-size:clamp(24px,3.4vw,34px);margin-top:6px">Сынып тақтасы</h1><p class="muted" style="max-width:64ch;margin:8px 0 0">Кір де, жаттыға бер: нәтижелерің мектеп серверіне сақталып, сынып рейтингіне қосылады, ал мұғалім әр тақырып бойынша кімге көмек керегін көреді.</p></div>
+    <div class="panel" style="display:grid;gap:14px;align-content:start">${profHTML()}<div id="cl-msg" class="muted" style="font-size:13.5px"${note ? "" : " hidden"}>${esc(note || "")}</div><div id="cl-status" class="status"></div></div>
+    <div class="panel" style="display:grid;gap:14px"><div class="row" style="justify-content:space-between"><h2>Рейтинг</h2><div class="chips" id="cl-chips"></div></div><div id="cl-board"></div></div>
+    <div class="panel" style="display:grid;gap:14px">${teachHTML()}</div>`;
+    bindClass();
+    clBuilt = true;
+  }
+  updateClass();
+}
+function msg(sel, t) { const m = $(sel); if (m) { m.textContent = t; m.hidden = !t; } }
+function bindClass() {
+  $("#lg-form")?.addEventListener("submit", async e => {
+    e.preventDefault(); if (busy) return; busy = true; $("#lg-go").disabled = true; msg("#cl-msg", "Кіріп жатыр…");
+    try { const r = await doLogin($("#lg-name").value, $("#lg-cls").value, $("#lg-pin").value); renderClass(true, r.created ? "Тіркелдің! PIN-іңді ұмытпа." : ""); loadBoard(); }
+    catch (err) { msg("#cl-msg", err.msg || "Кіру мүмкін болмады."); $("#lg-go").disabled = false; }
+    busy = false;
+  });
+  $("#lg-out")?.addEventListener("click", async () => {
+    if (busy) return; busy = true; $("#lg-out").disabled = true;
+    const w = await doLogout(); busy = false;
+    if (w) { msg("#cl-msg", w); $("#lg-out").disabled = false; return; }
+    renderClass(true, "Шықтың. Нәтижелерің серверде сақталды.");
+  });
+  $("#t-form")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    try { const r = await api("/api/teacher/login", { password: $("#t-pw").value }); setTeach(r.token); renderClass(true); loadBoard(); }
+    catch (err) { $("#t-msg").textContent = err.msg || "Кіру мүмкін болмады."; }
+  });
+  $("#t-out")?.addEventListener("click", async () => { try { await api("/api/teacher/logout", {}, TTOK); } catch (e) { } setTeach(""); TROWS = []; renderClass(true); loadBoard(); });
+  $("#t-csv")?.addEventListener("click", async () => {
+    try {
+      const r = await fetch("/api/teacher/export.csv", { headers: { Authorization: "Bearer " + TTOK }, cache: "no-store" });
+      if (!r.ok) throw 0;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "ubt-synyp.csv"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { alert("Файлды жүктеу мүмкін болмады."); }
+  });
+  $("#t-pinf")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    try { await api("/api/teacher/pin", { id: +$("#t-who").value, pin: $("#t-newpin").value }, TTOK); $("#t-pinmsg").textContent = "Жаңа PIN сақталды. Оны оқушыға айтыңыз."; $("#t-newpin").value = ""; }
+    catch (err) { $("#t-pinmsg").textContent = err.msg || "Сақтау мүмкін болмады."; }
+  });
+  $("#cl-chips").addEventListener("click", e => { const b = e.target.closest("[data-cf]"); if (b) { clFilter = b.dataset.cf; updateClass(); } });
+  $("#cl-board").addEventListener("click", async e => {
+    const b = e.target.closest("[data-del]"); if (!b) return;
+    const id = +b.dataset.del;
+    if (delAsk !== id) { delAsk = id; updateClass(); return; }
+    delAsk = null;
+    try { await api("/api/teacher/delete", { id }, TTOK); TROWS = TROWS.filter(r => r.id !== id); } catch (err) { alert(err.msg || "Жою мүмкін болмады."); }
+    updateClass(); loadBoard();
+  });
+}
+function updateClass() {
+  if (!clBuilt) return;
+  const [cls, txt] = statusInfo(), st = $("#cl-status");
+  st.className = "status" + (cls ? " " + cls : ""); st.textContent = txt; st.hidden = !txt;
+  const rows = allRows(), classes = [...new Set(rows.map(r => r.cls).filter(Boolean))].sort();
+  if (clFilter !== "all" && !classes.includes(clFilter)) clFilter = "all";
+  $("#cl-chips").innerHTML = classes.length > 1 ? [["all", "Барлығы"], ...classes.map(c => [c, c])].map(([v, l]) => `<button class="chip" data-cf="${esc(v)}" aria-pressed="${clFilter === v}">${esc(l)}</button>`).join("") : "";
+  const shown = clFilter === "all" ? rows : rows.filter(r => r.cls === clFilter);
+  $("#cl-board").innerHTML = boardHTML(shown);
+  const h = $("#cl-heat"); if (h) h.innerHTML = heatHTML(shown);
+  const w = $("#t-who");
+  if (w && document.activeElement !== w) {
+    const cur = w.value, list = TROWS.slice().sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
+    w.innerHTML = list.length ? list.map(r => `<option value="${r.id}">${esc(r.name)} · ${esc(r.cls)}</option>`).join("") : `<option value="">Оқушы жоқ</option>`;
+    if (list.some(r => String(r.id) === cur)) w.value = cur;
+  }
+}
+function initServer() {
+  api("/api/ping").catch(() => { }).finally(() => { if (curView === "class") updateClass(); });
+  if (AUTH) scheduleSync(500);
+  setInterval(() => { if (curView === "class" && !document.hidden) loadBoard(); }, 15000);
+  addEventListener("visibilitychange", () => { if (document.hidden && AUTH) sync(); });
+}
+
+/* ============ маршрут ============ */
+const VIEWS = ["home", "theory", "practice", "exam", "class", "tools", "mistakes"];
+function show(v) {
+  if (!VIEWS.includes(v)) v = "home";
+  curView = v;
+  VIEWS.forEach(x => $("#v-" + x).hidden = x !== v);
+  $$("nav.tabs a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  ({ home: renderHome, theory: renderTheory, practice: renderPractice, exam: renderExam, class: () => { renderClass(); loadBoard(); }, tools: () => { }, mistakes: renderMistakes })[v]();
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+document.addEventListener("click", e => {
+  const th = e.target.closest("[data-theory],[data-th]");
+  if (th) { curT = th.dataset.theory || th.dataset.th; location.hash === "#theory" ? (renderTheory(), window.scrollTo(0, 0)) : (location.hash = "theory"); return; }
+  const pr = e.target.closest("[data-practice]");
+  if (pr) startPractice(pr.dataset.practice, 10);
+});
+initTools(); updateBadge();
+show(location.hash.slice(1));
+initServer();
+</script>
