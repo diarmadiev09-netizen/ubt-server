@@ -2,6 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
+<meta name="ubt-api" content="">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Информатика ҰБТ дайындық</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1393,12 +1394,14 @@ function setAuth(a) { AUTH = a; try { a ? localStorage.setItem(AKEY, JSON.string
 function setTeach(t) { TTOK = t; try { t ? sessionStorage.setItem(TKEY, t) : sessionStorage.removeItem(TKEY); } catch (e) { } }
 function resetST() { ST = { stats: {}, mistakes: [], exams: [], days: [], solved: 0, prof: { name: "", cls: "" }, imported: {} }; save(); updateBadge(); }
 
+// Бет басқа сайтта (мысалы GitHub Pages) тұрса, серверінің адресі <meta name="ubt-api"> ішінде жазылады
+const API_BASE = ((document.querySelector('meta[name="ubt-api"]') || {}).content || "").trim().replace(/\/+$/, "");
 async function api(path, body, tok) {
   const o = { headers: {}, cache: "no-store" };
   if (tok) o.headers.Authorization = "Bearer " + tok;
   if (body !== undefined) { o.method = "POST"; o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
   let r;
-  try { r = await fetch(path, o); } catch (e) { NET = "off"; throw { net: true, msg: "Серверге қосылу мүмкін болмады. Желіні тексер." }; }
+  try { r = await fetch(API_BASE + path, o); } catch (e) { NET = "off"; throw { net: true, msg: "Серверге қосылу мүмкін болмады. Желіні тексер." }; }
   NET = "ok";
   let j = {}; try { j = await r.json(); } catch (e) { }
   if (!r.ok) throw { status: r.status, msg: j.error || "Сервер қатесі (" + r.status + ")." };
@@ -1518,7 +1521,7 @@ function profHTML() {
   return `<h2>Менің профилім</h2><div class="row" style="justify-content:space-between"><div><b>${esc(AUTH.name)}</b> <span class="muted">· ${esc(AUTH.cls)}</span></div><button class="btn sm" id="lg-out">Шығу</button></div>`;
 }
 function teachHTML() {
-  if (!TTOK) return `<details id="t-det"><summary style="cursor:pointer;font-weight:600">Мұғалімге: кіру</summary><form id="t-form" style="display:grid;gap:10px;margin-top:10px"><div class="row"><label class="f" style="flex:1 1 200px">Мұғалім құпия сөзі<input id="t-pw" type="password" autocomplete="current-password" required></label></div><div class="row"><button class="btn primary sm" type="submit">Кіру</button><span id="t-msg" class="muted" style="font-size:13px"></span></div><p class="muted" style="margin:0;font-size:13px">Құпия сөз сервер іске қосылғанда терезеде жазылады.</p></form></details>`;
+  if (!TTOK) return `<details id="t-det"><summary style="cursor:pointer;font-weight:600">Мұғалімге: кіру</summary><form id="t-form" style="display:grid;gap:10px;margin-top:10px"><div class="row"><label class="f" style="flex:1 1 200px">Мұғалім құпия сөзі<input id="t-pw" type="password" autocomplete="current-password" required></label></div><div class="row"><button class="btn primary sm" type="submit">Кіру</button><span id="t-msg" class="muted" style="font-size:13px"></span></div><p class="muted" style="margin:0;font-size:13px">Құпия сөзді серверді орнатқан адам береді.</p></form></details>`;
   return `<div class="row" style="justify-content:space-between"><div><div class="eyebrow">Мұғалімге</div><h2 style="margin-top:4px">Тақырыптар бойынша сынып картасы</h2></div><div class="row"><button class="btn sm" id="t-csv">Excel-ге (CSV) жүктеу</button><button class="btn sm" id="t-out">Мұғалім ретінде шығу</button></div></div>
     <div id="cl-heat" style="display:grid;gap:10px"></div>
     <details><summary style="cursor:pointer;font-weight:600">Оқушының PIN-ін ауыстыру</summary><form id="t-pinf" style="display:grid;gap:10px;margin-top:10px"><p class="muted" style="margin:0;font-size:13.5px">Оқушы PIN-ін ұмытса, жаңасын беріңіз. Оның нәтижелері сақталады, ал барлық құрылғыдағы ескі кіруі жабылады.</p><div class="row"><label class="f" style="flex:2 1 200px">Оқушы<select id="t-who"></select></label><label class="f" style="flex:1 1 90px">Жаңа PIN<input id="t-newpin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required></label></div><div class="row"><button class="btn primary sm" type="submit">Сақтау</button><span id="t-pinmsg" class="muted" style="font-size:13px"></span></div></form></details>`;
@@ -1557,7 +1560,7 @@ function bindClass() {
   $("#t-out")?.addEventListener("click", async () => { try { await api("/api/teacher/logout", {}, TTOK); } catch (e) { } setTeach(""); TROWS = []; renderClass(true); loadBoard(); });
   $("#t-csv")?.addEventListener("click", async () => {
     try {
-      const r = await fetch("/api/teacher/export.csv", { headers: { Authorization: "Bearer " + TTOK }, cache: "no-store" });
+      const r = await fetch(API_BASE + "/api/teacher/export.csv", { headers: { Authorization: "Bearer " + TTOK }, cache: "no-store" });
       if (!r.ok) throw 0;
       const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "ubt-synyp.csv"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);

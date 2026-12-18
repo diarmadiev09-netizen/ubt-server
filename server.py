@@ -4,6 +4,13 @@
 Іске қосу:  python server.py            (порт 8000)
             python server.py --port 8080
             python server.py --password ЖАҢА_ҚҰПИЯ_СӨЗ   (мұғалім құпия сөзін ауыстыру)
+            python server.py --password ЖАҢА_ҚҰПИЯ_СӨЗ --no-serve   (тек сақтап, шығу)
+
+Хостингте (PythonAnywhere т.б.) WSGI қосымшасы ретінде: from server import create_app
+Ортаның айнымалылары:
+    UBT_ORIGINS   басқа сайттан API шақыруға рұқсат, үтірмен: https://user.github.io
+    UBT_TRUST_PROXY=1   клиент IP-ін прокси тақырыбынан (X-Real-IP) алу
+    UBT_SQLITE_WAL=0    желілік дискіде WAL журналын өшіру
 """
 import argparse
 import csv
@@ -11,6 +18,7 @@ import hashlib
 import hmac
 import io
 import json
+import os
 import re
 import secrets
 import socket
@@ -18,6 +26,8 @@ import sqlite3
 import sys
 import threading
 import time
+from http import HTTPStatus
+from http.client import HTTPMessage
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -73,9 +83,10 @@ def db_init():
     DATA.mkdir(exist_ok=True)
     CONN = sqlite3.connect(DB_PATH, check_same_thread=False)
     CONN.row_factory = sqlite3.Row
+    wal = os.environ.get("UBT_SQLITE_WAL", "1") != "0"
+    CONN.execute("PRAGMA journal_mode=" + ("WAL" if wal else "DELETE"))
     CONN.executescript(
         """
-        PRAGMA journal_mode=WAL;
         PRAGMA synchronous=NORMAL;
         CREATE TABLE IF NOT EXISTS students (
             id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -170,17 +181,26 @@ FAILS = {}
 FAILS_LOCK = threading.Lock()
 
 
-def too_many(ip):
+# Интернетте бүкіл мектеп бір IP-мен шығады, сондықтан оқушы үшін шектеу аккаунтқа
+# қойылады, ал IP бойынша шектеу кеңірек (көп аккаунтты тізбектеп теруден қорғау).
+LIMITS = {"acct": 8, "ip": 60, "teacher": 12}
+
+
+def too_many(key):
     now = time.time()
     with FAILS_LOCK:
-        lst = [t for t in FAILS.get(ip, []) if now - t < 600]
-        FAILS[ip] = lst
-        return len(lst) >= 12
+        lst = [t for t in FAILS.get(key, []) if now - t < 600]
+        if lst:
+            FAILS[key] = lst
+        else:
+            FAILS.pop(key, None)
+        return len(lst) >= LIMITS[key.split(":", 1)[0]]
 
 
-def add_fail(ip):
+def add_fail(*keys):
     with FAILS_LOCK:
-        FAILS.setdefault(ip, []).append(time.time())
+        for key in keys:
+            FAILS.setdefault(key, []).append(time.time())
 
 
 TEACHERS = {}  # token -> expiry
@@ -235,11 +255,31 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        for k, v in self.cors().items():
+            self.send_header(k, v)
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(data)
+
+    def cors(self):
+        """GitHub Pages сияқты рұқсат етілген сайттан келген сұрауға CORS тақырыптары."""
+        origin = self.headers.get("Origin", "")
+        if origin and origin in ORIGINS:
+            return {"Access-Control-Allow-Origin": origin, "Vary": "Origin",
+                    "Access-Control-Expose-Headers": "Content-Disposition"}
+        return {"Vary": "Origin"} if ORIGINS else {}
+
+    def do_OPTIONS(self):
+        """CORS алдын ала сұрауы (Authorization және JSON тақырыптары үшін)."""
+        self.close_connection = self.headers.get("Content-Length") not in (None, "", "0")
+        extra = {}
+        if self.headers.get("Origin", "") in ORIGINS:
+            extra = {"Access-Control-Allow-Methods": "GET, POST",
+                     "Access-Control-Allow-Headers": "Authorization, Content-Type",
+                     "Access-Control-Max-Age": "600"}
+        self.send(200, b"", "text/plain", extra)
 
     def json(self, obj, status=200):
         self.send(status, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
@@ -294,6 +334,14 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(401, "Мұғалім ретінде қайта кіріңіз.")
 
     def ip(self):
+        if TRUST_PROXY:
+            # прокси нақты клиентті X-Real-IP-ге жазады, ал X-Forwarded-For-дың соңына қосады
+            real = self.headers.get("X-Real-IP", "").strip()
+            if real:
+                return real
+            fwd = [p.strip() for p in self.headers.get("X-Forwarded-For", "").split(",") if p.strip()]
+            if fwd:
+                return fwd[-1]
         return self.client_address[0]
 
     # --- маршруттар ---
@@ -348,8 +396,6 @@ class Handler(BaseHTTPRequestHandler):
 
     # --- оқушы ---
     def api_login(self, b):
-        if too_many(self.ip()):
-            raise ApiError(429, "Тым көп қате әрекет. 10 минуттан кейін қайталап көр.")
         name, cls, pin = norm_name(b.get("name")), norm_cls(b.get("cls")), b.get("pin")
         if len(name) < 2:
             raise ApiError(400, "Аты-жөніңді жаз.")
@@ -358,11 +404,14 @@ class Handler(BaseHTTPRequestHandler):
         if not valid_pin(pin):
             raise ApiError(400, "PIN 4–6 саннан тұруы керек.")
         k = skey(name, cls)
+        ipk, acctk = "ip:" + self.ip(), "acct:" + k
+        if too_many(acctk) or too_many(ipk):
+            raise ApiError(429, "Тым көп қате әрекет. 10 минуттан кейін қайталап көр.")
         r = q("SELECT * FROM students WHERE skey=?", (k,), one=True)
         created = False
         if r:
             if not hmac.compare_digest(hash_pin(pin, r["salt"]), r["pin_hash"]):
-                add_fail(self.ip())
+                add_fail(acctk, ipk)
                 raise ApiError(403, "PIN сәйкес емес. Ұмытсаң, мұғалімнен жаңа PIN сұра.")
         else:
             salt = secrets.token_hex(16)
@@ -407,11 +456,12 @@ class Handler(BaseHTTPRequestHandler):
 
     # --- мұғалім ---
     def api_teacher_login(self, b):
-        if too_many(self.ip()):
+        tk = "teacher:" + self.ip()
+        if too_many(tk):
             raise ApiError(429, "Тым көп қате әрекет. 10 минуттан кейін қайталаңыз.")
         pw = str(b.get("password") or "")
         if not hmac.compare_digest(pw.encode(), CFG["teacher_password"].encode()):
-            add_fail(self.ip())
+            add_fail(tk)
             raise ApiError(403, "Құпия сөз қате.")
         tok = secrets.token_urlsafe(32)
         with TEACH_LOCK:
@@ -466,6 +516,78 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 128  # әдепкі мәні 5: сабақ басында бір мезгілде көп қосылу қабылданбай қалатын
 
 
+# ---------------- WSGI (хостинг үшін) ----------------
+class WsgiHandler(Handler):
+    """Сол маршруттарды WSGI сұрауымен орындайды: сокеттің орнына environ мен буфер."""
+
+    def __init__(self, environ):
+        self.command = environ.get("REQUEST_METHOD", "GET").upper()
+        qs = environ.get("QUERY_STRING", "")
+        self.path = (environ.get("PATH_INFO") or "/") + ("?" + qs if qs else "")
+        self.headers = HTTPMessage()
+        for k, v in environ.items():
+            if k.startswith("HTTP_"):
+                self.headers[k[5:].replace("_", "-").title()] = v
+        if environ.get("CONTENT_TYPE"):
+            self.headers["Content-Type"] = environ["CONTENT_TYPE"]
+        if environ.get("CONTENT_LENGTH"):
+            self.headers["Content-Length"] = environ["CONTENT_LENGTH"]
+        self.rfile = environ["wsgi.input"]
+        self.wfile = io.BytesIO()
+        self.client_address = (environ.get("REMOTE_ADDR", ""), 0)
+        self.close_connection = False
+        self.status = 500
+        self.out_headers = []
+
+    def send_response(self, code, message=None):
+        self.status = code
+
+    def send_header(self, keyword, value):
+        self.out_headers.append((keyword, str(value)))
+
+    def end_headers(self):
+        pass
+
+    def log_message(self, fmt, *args):
+        pass
+
+
+def wsgi_app(environ, start_response):
+    h = WsgiHandler(environ)
+    method = getattr(h, "do_" + h.command, None)
+    if method is None:
+        try:  # оқылмаған дене кейбір серверлерде байланысты үзеді
+            n = int(environ.get("CONTENT_LENGTH") or 0)
+            if 0 < n <= MAX_BODY:
+                h.rfile.read(n)
+        except (ValueError, OSError):
+            pass
+        h.json({"error": "Бұл әдіс қолдау көрсетілмейді."}, 405)
+    else:
+        try:
+            method()
+        except Exception as e:  # қате журналға жазылады, клиентке жалпы хабар
+            print("ҚАТЕ:", repr(e), file=sys.stderr)
+            h.wfile = io.BytesIO()
+            h.out_headers = []
+            h.json({"error": "Сервердің ішкі қатесі."}, 500)
+    try:
+        phrase = HTTPStatus(h.status).phrase
+    except ValueError:
+        phrase = ""
+    start_response(f"{h.status} {phrase}", h.out_headers)
+    return [h.wfile.getvalue()]
+
+
+def create_app():
+    """Хостингтегі WSGI файлы шақырады: баптауларды жүктеп, дерекқорды ашады."""
+    global CFG
+    read_env()
+    CFG = load_config(os.environ.get("UBT_TEACHER_PASSWORD") or None)
+    db_init()
+    return wsgi_app
+
+
 def lan_ips():
     ips = set()
     try:
@@ -489,9 +611,13 @@ def main():
     ap.add_argument("--host", default="0.0.0.0", help="тыңдайтын адрес (әдепкі: барлық желі)")
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--password", help="мұғалімнің жаңа құпия сөзі")
+    ap.add_argument("--no-serve", action="store_true", help="баптауларды сақтап, серверді іске қоспай шығу")
     a = ap.parse_args()
     CFG = load_config(a.password)
     db_init()
+    if a.no_serve:
+        print(f"Сақталды: {CFG_PATH}")
+        return
     srv = Server((a.host, a.port), Handler)
     n = q("SELECT COUNT(*) AS n FROM students", one=True)["n"]
     print("=" * 56)
@@ -513,6 +639,16 @@ def main():
 
 
 CFG = {}
+ORIGINS, TRUST_PROXY = set(), False
+
+
+def read_env():
+    global ORIGINS, TRUST_PROXY
+    ORIGINS = {o.strip().rstrip("/") for o in os.environ.get("UBT_ORIGINS", "").split(",") if o.strip()}
+    TRUST_PROXY = os.environ.get("UBT_TRUST_PROXY") == "1"
+
+
+read_env()
 
 if __name__ == "__main__":
     main()
